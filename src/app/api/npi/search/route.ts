@@ -1,0 +1,152 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { npiSearchSchema } from "@/lib/nppes-types";
+import {
+  checkRateLimit,
+  extractClientIp,
+  verifyJsonContentType,
+  verifyOriginAndFetchSite,
+} from "@/lib/server/api-guard";
+import {
+  NppesUpstreamError,
+  queryNppesRegistry,
+} from "@/lib/server/nppes-client";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MAX_POST_BODY_BYTES = 8 * 1024;
+
+function jsonError(
+  status: number,
+  error: string,
+  extraHeaders?: Record<string, string>
+): NextResponse {
+  return NextResponse.json(
+    { error },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex",
+        ...extraHeaders,
+      },
+    }
+  );
+}
+
+async function handleValidatedSearch(
+  rawParams: Record<string, unknown>
+): Promise<NextResponse> {
+  const parsed = npiSearchSchema.safeParse(rawParams);
+  if (!parsed.success) {
+    const firstIssue =
+      parsed.error.issues[0]?.message || "Invalid NPI search parameters.";
+    return jsonError(400, firstIssue);
+  }
+
+  try {
+    const data = await queryNppesRegistry(parsed.data);
+    return NextResponse.json(data, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex",
+      },
+    });
+  } catch (err) {
+    if (err instanceof NppesUpstreamError) {
+      return jsonError(err.statusCode, err.message);
+    }
+    return jsonError(500, "Unexpected error querying CMS NPPES Registry.");
+  }
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const originCheck = verifyOriginAndFetchSite(request.headers);
+  if (!originCheck.ok) {
+    return jsonError(originCheck.status, originCheck.error || "Forbidden.");
+  }
+
+  const contentTypeCheck = verifyJsonContentType(request.headers);
+  if (!contentTypeCheck.ok) {
+    return jsonError(
+      contentTypeCheck.status,
+      contentTypeCheck.error || "Unsupported Media Type."
+    );
+  }
+
+  const rateLimit = checkRateLimit(extractClientIp(request.headers));
+  if (!rateLimit.ok) {
+    return jsonError(
+      rateLimit.status,
+      rateLimit.error || "Rate limit exceeded.",
+      rateLimit.retryAfterSeconds
+        ? { "Retry-After": String(rateLimit.retryAfterSeconds) }
+        : undefined
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (contentLength > MAX_POST_BODY_BYTES) {
+    return jsonError(413, "Request payload too large.");
+  }
+
+  let bodyText: string;
+  try {
+    bodyText = await request.text();
+  } catch {
+    return jsonError(400, "Unable to read request body.");
+  }
+
+  if (bodyText.length > MAX_POST_BODY_BYTES) {
+    return jsonError(413, "Request payload too large.");
+  }
+
+  let bodyJson: unknown;
+  try {
+    bodyJson = JSON.parse(bodyText);
+  } catch {
+    return jsonError(400, "Request body must be valid JSON.");
+  }
+
+  if (!bodyJson || typeof bodyJson !== "object" || Array.isArray(bodyJson)) {
+    return jsonError(400, "Request body must be a JSON object.");
+  }
+
+  return handleValidatedSearch(bodyJson as Record<string, unknown>);
+}
+
+export async function GET(request: NextRequest): Promise<NextResponse> {
+  const originCheck = verifyOriginAndFetchSite(request.headers);
+  if (!originCheck.ok) {
+    return jsonError(originCheck.status, originCheck.error || "Forbidden.");
+  }
+
+  const rateLimit = checkRateLimit(extractClientIp(request.headers));
+  if (!rateLimit.ok) {
+    return jsonError(
+      rateLimit.status,
+      rateLimit.error || "Rate limit exceeded.",
+      rateLimit.retryAfterSeconds
+        ? { "Retry-After": String(rateLimit.retryAfterSeconds) }
+        : undefined
+    );
+  }
+
+  const sp = request.nextUrl.searchParams;
+  const rawParams: Record<string, unknown> = {
+    number: sp.get("number") ?? undefined,
+    enumeration_type: sp.get("enumeration_type") ?? undefined,
+    first_name: sp.get("first_name") ?? undefined,
+    last_name: sp.get("last_name") ?? undefined,
+    organization_name: sp.get("organization_name") ?? undefined,
+    taxonomy_description: sp.get("taxonomy_description") ?? undefined,
+    city: sp.get("city") ?? undefined,
+    state: sp.get("state") ?? undefined,
+    postal_code: sp.get("postal_code") ?? undefined,
+    limit: sp.get("limit") ?? undefined,
+    skip: sp.get("skip") ?? undefined,
+  };
+
+  return handleValidatedSearch(rawParams);
+}

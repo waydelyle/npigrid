@@ -1,0 +1,28 @@
+# NPIGrid (https://npigrid.com)
+
+NPIGrid is an independent healthcare clearinghouse, credentialing, and medical billing reference desk.
+
+## Core Tools
+- Live CMS NPPES NPI Registry Lookup: https://npigrid.com/
+  Proxies the official public federal CMS NPPES v2.1 API with client-side ISO/IEC 7812 Luhn (80840 prefix) check-digit verification and printable Credentialing Verification Sheets.
+- Bulk NPI Validator & Formatter: https://npigrid.com/npi-luhn-validator
+  Validates up to 250 10-digit NPIs locally in the browser, flags duplicates and check-digit typos with suggested corrections, and exports clean CSV.
+- NUCC Healthcare Taxonomy Code Directory: https://npigrid.com/taxonomy-codes
+  Searchable NUCC Provider Taxonomy codes with Medicare Specialty Code crosswalks and NPI Type 1 vs Type 2 eligibility.
+- Private Browser EDI 835 ERA Viewer & CSV Exporter: https://npigrid.com/edi-835-viewer
+  100% client-side ASC X12 005010X221A1 835 Electronic Remittance Advice parser with CARC/RARC plain-English explanations and CSV export. Zero PHI leaves the browser.
+- Private Browser EDI 837P / 837I Claim Viewer & CSV Converter: https://npigrid.com/edi-837-to-csv
+  100% client-side ASC X12 005010X222A1 / 005010X223A2 837 claim parser resolving SV1/SV2 lines, NPIs, and HI ICD-10 diagnosis pointers to clean CSV. Zero PHI leaves the browser.
+- X12 CARC & RARC Denial Code Lookup: https://npigrid.com/carc-rarc-codes
+  Searchable Claim Adjustment Reason Codes and Remittance Advice Remark Codes with revenue cycle billing playbooks.
+
+## Privacy & HIPAA-Safe Architecture
+- EDI 835, EDI 837, and Bulk NPI tools run 100% locally in browser memory. Zero files or Protected Health Information (PHI) ever touch NPIGrid servers.
+- NPI Lookup queries only public provider directory metadata from the federal CMS NPPES Registry API.
+
+## Documentation & Trust
+- Methodology & Authoritative Sources: https://npigrid.com/methodology
+- Privacy Policy & HIPAA Disclosure: https://npigrid.com/privacy
+- Terms of Use: https://npigrid.com/terms
+- About NPIGrid: https://npigrid.com/about
+- Contact: https://npigrid.com/contact (hello@npigrid.com)

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #F6F8FB;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1F5F9;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+  --color-border-subtle: #DDE5EE;
+  --color-clinical: #0F766E;
+  --color-clinical-bright: #0D9488;
+  --color-clinical-soft: #CCFBF1;
+}
+
+@layer base {
+  html {
+    background-color: #F6F8FB;
+    color: #0F172A;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #F6F8FB;
+    color: #0F172A;
+    overflow-x: clip;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Credentialing Verification Sheet print layout */
+@media print {
+  @page {
+    margin: 0.5in;
+    size: letter portrait;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-card {
+    border: 1.5px solid #0F172A !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T12:32:00.580Z",
+  "sources": {
+    "cmsNppesApi": "https://npiregistry.cms.hhs.gov/api/?version=2.1",
+    "nuccTaxonomy": "https://www.nucc.org/",
+    "x12CarcRarc": "https://x12.org/codes/claim-adjustment-reason-codes"
+  },
+  "files": {
+    "taxonomyCodes": {
+      "path": "src/data/taxonomy-codes.ts",
+      "sha256": "53848e6e455b9f9a84ae670ad7318a08bca46d0440b5fc68ac1fc2ba828ae19b",
+      "recordCount": 104,
+      "version": "NUCC-24.1-CMS-Crosswalk-2026"
+    },
+    "carcRarcCodes": {
+      "path": "src/data/carc-rarc-codes.ts",
+      "sha256": "31d8bf950bb262fe7aad45f8e0f22f5936acb5e46b9830fc57b8c671916ec2a6",
+      "recordCount": 58,
+      "version": "X12-CARC-RARC-2026.1"
+    }
+  }
+}

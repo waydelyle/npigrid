@@ -1,0 +1,42 @@
+name: Verify & Refresh Reference Data
+
+on:
+  schedule:
+    # Weekly Monday at 07:15 UTC
+    - cron: "15 7 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/data/**"
+      - "scripts/refresh-data.ts"
+      - ".github/workflows/refresh-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify reference data SHA-256 manifest
+        run: pnpm run data:check
+
+      - name: Run unit test suite
+        run: pnpm test

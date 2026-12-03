@@ -4,12 +4,17 @@ import { buildGraphJsonLd, ROUTE_META } from "@/lib/seo";
 import {
   _resetRateLimiterForTests,
   checkRateLimit,
+  extractClientIp,
   verifyJsonContentType,
   verifyOriginAndFetchSite,
 } from "@/lib/server/api-guard";
-import { buildSafeNppesUrl } from "@/lib/server/nppes-client";
+import {
+  buildSafeNppesUrl,
+  NppesUpstreamError,
+  readResponseTextWithByteLimit,
+} from "@/lib/server/nppes-client";
 
-describe("API Security Guards (403 / 415 / 429 / SSRF)", () => {
+describe("API Security Guards (403 / 415 / 429 / SSRF / Streaming Cap)", () => {
   beforeEach(() => {
     _resetRateLimiterForTests();
   });
@@ -71,18 +76,55 @@ describe("API Security Guards (403 / 415 / 429 / SSRF)", () => {
     ).toBe(true);
   });
 
-  it("enforces per-IP sliding window rate limiting (429)", () => {
-    const now = 1_700_000_000_000;
+  it("enforces per-IP sliding window AND per-IP daily cap so one IP cannot exhaust quota for other users (P1-1)", () => {
+    const dayStart = Date.UTC(2026, 11, 3, 12, 0, 0);
+    // Burst 30 reqs in 1 window -> 31st blocked by sliding window
     for (let i = 0; i < 30; i++) {
-      expect(checkRateLimit("203.0.113.10", now + i * 10).ok).toBe(true);
+      expect(checkRateLimit("203.0.113.10", dayStart + i * 10).ok).toBe(true);
     }
-    const blocked = checkRateLimit("203.0.113.10", now + 500);
-    expect(blocked.ok).toBe(false);
-    expect(blocked.status).toBe(429);
-    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+    expect(checkRateLimit("203.0.113.10", dayStart + 500).status).toBe(429);
 
-    // Different IP remains allowed
-    expect(checkRateLimit("203.0.113.11", now + 500).ok).toBe(true);
+    // Spread 300 total requests across 10 separate minutes from the same IP -> hits per-IP daily cap (300)
+    for (let windowIdx = 1; windowIdx < 10; windowIdx++) {
+      const base = dayStart + windowIdx * 65_000;
+      for (let j = 0; j < 30; j++) {
+        expect(checkRateLimit("203.0.113.10", base + j * 10).ok).toBe(true);
+      }
+    }
+    const perIpDailyBlocked = checkRateLimit(
+      "203.0.113.10",
+      dayStart + 11 * 65_000
+    );
+    expect(perIpDailyBlocked.ok).toBe(false);
+    expect(perIpDailyBlocked.status).toBe(429);
+    expect(perIpDailyBlocked.retryAfterSeconds).toBeGreaterThan(3600); // until UTC midnight
+
+    // Second IP is completely unaffected!
+    expect(
+      checkRateLimit("203.0.113.99", dayStart + 11 * 65_000).ok
+    ).toBe(true);
+  });
+
+  it("prefers x-vercel-forwarded-for over generic x-forwarded-for", () => {
+    const h = new Headers({
+      "x-vercel-forwarded-for": "198.51.100.7",
+      "x-forwarded-for": "1.2.3.4",
+    });
+    expect(extractClientIp(h)).toBe("198.51.100.7");
+  });
+
+  it("aborts chunked upstream responses exceeding byte limit even without Content-Length (P2-7)", async () => {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(600));
+        controller.enqueue(new Uint8Array(600));
+        controller.close();
+      },
+    });
+    const fakeResponse = new Response(stream);
+    await expect(readResponseTextWithByteLimit(fakeResponse, 1024)).rejects.toThrow(
+      NppesUpstreamError
+    );
   });
 
   it("validates NPPES search parameters and locks upstream URL origin (SSRF-safe)", () => {

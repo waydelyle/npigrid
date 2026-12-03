@@ -1,6 +1,10 @@
 /**
  * 100% Local In-Browser ASC X12 837P (005010X222A1) & 837I (005010X223A2) Claim Parser.
  * Zero server upload — all parsing and CSV export executes strictly in browser memory.
+ *
+ * Isolates Loop 2320/2330A secondary-payer segments from subscriber context,
+ * separates line-level rendering/PA overrides (Loop 2420A), validates SV1 diagnosis pointers,
+ * and avoids polluting service dates with DTP*431 illness-onset dates.
  */
 
 import { toCsv } from "@/lib/csv";
@@ -36,9 +40,20 @@ export interface Edi837ServiceLine {
   diagnosisPointers: number[];
   linkedDiagnoses: string[];
   lineControlNumber: string;
+  lineRenderingProviderName: string;
+  lineRenderingProviderNpi: string;
+  linePriorAuthNumber: string;
+}
+
+export interface Edi837OtherPayer {
+  responsibility: string;
+  payerName: string;
+  payerId: string;
+  subscriberName: string;
 }
 
 export interface Edi837Claim {
+  batchId: string;
   claimId: string;
   totalCharge: number;
   placeOfService: string;
@@ -59,6 +74,8 @@ export interface Edi837Claim {
   subscriberId: string;
   patientName: string;
   statementDate: string;
+  onsetDate: string;
+  otherPayers: Edi837OtherPayer[];
   diagnoses: Edi837Diagnosis[];
   serviceLines: Edi837ServiceLine[];
 }
@@ -68,7 +85,11 @@ export interface Edi837Document {
   warnings: string[];
   segmentCount: number;
   segments: X12Segment[];
-  transactionFormat: "837P (Professional)" | "837I (Institutional)" | "837D (Dental)" | "837 (Generic)";
+  transactionFormat:
+    | "837P (Professional)"
+    | "837I (Institutional)"
+    | "837D (Dental)"
+    | "837 (Generic)";
   version: string | null;
   batchId: string;
   creationDate: string;
@@ -90,7 +111,9 @@ const PAYER_RESPONSIBILITY_MAP: Record<string, string> = {
   T: "Tertiary",
 };
 
-function detect837Format(version: string | null): Edi837Document["transactionFormat"] {
+function detect837Format(
+  version: string | null
+): Edi837Document["transactionFormat"] {
   const v = (version || "").toUpperCase();
   if (v.includes("X222")) return "837P (Professional)";
   if (v.includes("X223")) return "837I (Institutional)";
@@ -115,21 +138,19 @@ export function parseEdi837(rawInput: string): Edi837Document {
   const { componentSeparator } = tokenized.delimiters;
   const version = tokenized.stVersion || tokenized.gsVersion;
 
-  if (
-    tokenized.stTransactionSet &&
-    tokenized.stTransactionSet !== "837"
-  ) {
+  if (tokenized.stTransactionSet && tokenized.stTransactionSet !== "837") {
     warnings.push(
       `Expected Transaction Set 837, found ${tokenized.stTransactionSet}. Output may be incomplete.`
     );
   }
 
-  let batchId = "";
+  let activeBatchId = "";
+  let firstBatchId = "";
   let creationDate = "";
   let submitterName = "";
   let receiverName = "";
 
-  // Hierarchical context tracked across HL loops
+  // Hierarchical context tracked across HL loops (strictly isolated from claim-level 2320/2330 COB loops)
   let currentHlLevel: "20" | "22" | "23" | null = null;
   let billingProvider = {
     name: "",
@@ -149,14 +170,31 @@ export function parseEdi837(rawInput: string): Edi837Document {
   const claims: Edi837Claim[] = [];
   let currentClaim: Edi837Claim | null = null;
   let currentLine: Edi837ServiceLine | null = null;
+  let currentOtherPayer: Edi837OtherPayer | null = null;
 
   for (const seg of tokenized.segments) {
     const el = seg.elements;
 
     switch (seg.tag) {
+      case "ST": {
+        currentClaim = null;
+        currentLine = null;
+        currentOtherPayer = null;
+        currentHlLevel = null;
+        break;
+      }
+
+      case "SE": {
+        currentClaim = null;
+        currentLine = null;
+        currentOtherPayer = null;
+        break;
+      }
+
       case "BHT": {
-        batchId = el[3] || "";
-        creationDate = formatX12Date(el[4]);
+        activeBatchId = el[3] || "";
+        if (!firstBatchId) firstBatchId = activeBatchId;
+        if (!creationDate) creationDate = formatX12Date(el[4]);
         break;
       }
 
@@ -164,14 +202,27 @@ export function parseEdi837(rawInput: string): Edi837Document {
         const level = el[3] || "";
         currentClaim = null;
         currentLine = null;
+        currentOtherPayer = null;
         if (level === "20") {
           currentHlLevel = "20";
           billingProvider = { name: "", npi: "", taxonomy: "", taxId: "" };
-          subscriber = { name: "", id: "", payerName: "", payerId: "", responsibility: "" };
+          subscriber = {
+            name: "",
+            id: "",
+            payerName: "",
+            payerId: "",
+            responsibility: "",
+          };
           patientName = "";
         } else if (level === "22") {
           currentHlLevel = "22";
-          subscriber = { name: "", id: "", payerName: "", payerId: "", responsibility: "" };
+          subscriber = {
+            name: "",
+            id: "",
+            payerName: "",
+            payerId: "",
+            responsibility: "",
+          };
           patientName = "";
         } else if (level === "23") {
           currentHlLevel = "23";
@@ -181,15 +232,32 @@ export function parseEdi837(rawInput: string): Edi837Document {
       }
 
       case "PRV": {
-        if (currentHlLevel === "20" && (el[1] === "BI" || el[2] === "PXC")) {
+        if (
+          !currentClaim &&
+          currentHlLevel === "20" &&
+          (el[1] === "BI" || el[2] === "PXC")
+        ) {
           billingProvider.taxonomy = el[3] || "";
         }
         break;
       }
 
       case "SBR": {
-        subscriber.responsibility =
+        const resp =
           PAYER_RESPONSIBILITY_MAP[(el[1] || "").toUpperCase()] ?? (el[1] || "");
+        if (!currentClaim) {
+          // Loop 2000B Subscriber
+          subscriber.responsibility = resp;
+        } else {
+          // Loop 2320 Other Subscriber Information (COB) — do NOT mutate outer subscriber
+          currentOtherPayer = {
+            responsibility: resp,
+            payerName: "",
+            payerId: "",
+            subscriberName: "",
+          };
+          currentClaim.otherPayers.push(currentOtherPayer);
+        }
         break;
       }
 
@@ -203,23 +271,43 @@ export function parseEdi837(rawInput: string): Edi837Document {
           submitterName = name;
         } else if (role === "40") {
           receiverName = name;
-        } else if (role === "85") {
+        } else if (role === "85" && !currentClaim) {
           billingProvider.name = name;
           if (idQual === "XX" || idVal) billingProvider.npi = idVal;
         } else if (role === "IL") {
-          subscriber.name = name;
-          subscriber.id = idVal;
-        } else if (role === "PR" && !currentClaim) {
-          subscriber.payerName = name;
-          subscriber.payerId = idVal;
-        } else if (role === "QC") {
+          if (!currentClaim) {
+            // Loop 2010BA Primary Subscriber
+            subscriber.name = name;
+            subscriber.id = idVal;
+          } else if (currentOtherPayer) {
+            // Loop 2330A Other Subscriber — isolated to currentClaim.otherPayers
+            currentOtherPayer.subscriberName = name;
+          }
+        } else if (role === "PR") {
+          if (!currentClaim) {
+            // Loop 2010BB Payer
+            subscriber.payerName = name;
+            subscriber.payerId = idVal;
+          } else if (currentOtherPayer) {
+            // Loop 2330B Other Payer
+            currentOtherPayer.payerName = name;
+            currentOtherPayer.payerId = idVal;
+          }
+        } else if (role === "QC" && !currentClaim) {
           patientName = name;
-        } else if (role === "82" && currentClaim) {
-          currentClaim.renderingProviderName = name;
-          currentClaim.renderingProviderNpi = idVal;
-          currentClaim.renderingProviderNpiValid = idVal
-            ? validateNpi(idVal).isValid
-            : null;
+        } else if (role === "82") {
+          if (currentLine) {
+            // Loop 2420A Line-Level Rendering Provider (does not overwrite claim-level 2310B)
+            currentLine.lineRenderingProviderName = name;
+            currentLine.lineRenderingProviderNpi = idVal;
+          } else if (currentClaim) {
+            // Loop 2310B Claim-Level Rendering Provider
+            currentClaim.renderingProviderName = name;
+            currentClaim.renderingProviderNpi = idVal;
+            currentClaim.renderingProviderNpiValid = idVal
+              ? validateNpi(idVal).isValid
+              : null;
+          }
         }
         break;
       }
@@ -227,11 +315,19 @@ export function parseEdi837(rawInput: string): Edi837Document {
       case "REF": {
         const qual = (el[1] || "").toUpperCase();
         const val = el[2] || "";
-        if (!currentClaim && currentHlLevel === "20" && (qual === "EI" || qual === "SY")) {
+        if (
+          !currentClaim &&
+          currentHlLevel === "20" &&
+          (qual === "EI" || qual === "SY")
+        ) {
           billingProvider.taxId = val;
         } else if (currentLine && qual === "6R") {
           currentLine.lineControlNumber = val;
+        } else if (currentLine && qual === "G1") {
+          // Line-level Prior Authorization (Loop 2400 REF*G1)
+          currentLine.linePriorAuthNumber = val;
         } else if (currentClaim && qual === "G1") {
+          // Claim-level Prior Authorization (Loop 2300 REF*G1)
           currentClaim.priorAuthNumber = val;
         }
         break;
@@ -239,9 +335,11 @@ export function parseEdi837(rawInput: string): Edi837Document {
 
       case "CLM": {
         currentLine = null;
+        currentOtherPayer = null;
         const posComposite = (el[5] || "").split(componentSeparator);
         const billingNpi = billingProvider.npi;
         currentClaim = {
+          batchId: activeBatchId,
           claimId: el[1] || "",
           totalCharge: parseX12Amount(el[2]),
           placeOfService: posComposite[0] || "",
@@ -252,7 +350,9 @@ export function parseEdi837(rawInput: string): Edi837Document {
           payerResponsibility: subscriber.responsibility || "Primary",
           billingProviderName: billingProvider.name,
           billingProviderNpi: billingNpi,
-          billingProviderNpiValid: billingNpi ? validateNpi(billingNpi).isValid : null,
+          billingProviderNpiValid: billingNpi
+            ? validateNpi(billingNpi).isValid
+            : null,
           billingProviderTaxonomy: billingProvider.taxonomy,
           billingProviderTaxId: billingProvider.taxId,
           renderingProviderName: "",
@@ -262,6 +362,8 @@ export function parseEdi837(rawInput: string): Edi837Document {
           subscriberId: subscriber.id,
           patientName: patientName || subscriber.name,
           statementDate: "",
+          onsetDate: "",
+          otherPayers: [],
           diagnoses: [],
           serviceLines: [],
         };
@@ -278,7 +380,6 @@ export function parseEdi837(rawInput: string): Edi837Document {
           const qualifier = (parts[0] || "").toUpperCase();
           const rawCode = parts[1] || "";
           if (!rawCode) continue;
-          // ICD-10 / ICD-9 diagnosis qualifiers: ABK (principal ICD-10), ABF (other ICD-10), BK/BF (ICD-9)
           if (["ABK", "ABF", "BK", "BF", "ABJ", "APR"].includes(qualifier)) {
             currentClaim.diagnoses.push({
               pointer: currentClaim.diagnoses.length + 1,
@@ -297,14 +398,44 @@ export function parseEdi837(rawInput: string): Edi837Document {
         const procParts = (el[1] || "").split(componentSeparator);
         const procedureCode = procParts[1] || procParts[0] || "";
         const modifiers = procParts.slice(2).filter(Boolean);
-        const pointerParts = (el[7] || "")
+        const rawPointerTokens = (el[7] || "")
           .split(componentSeparator)
-          .map((p) => Number.parseInt(p, 10))
-          .filter((n) => Number.isFinite(n) && n > 0);
+          .map((t) => t.trim())
+          .filter(Boolean);
 
-        const linkedDiagnoses = pointerParts
-          .map((ptr) => currentClaim!.diagnoses[ptr - 1]?.formattedCode)
-          .filter((code): code is string => Boolean(code));
+        const diagnosisPointers: number[] = [];
+        const linkedDiagnoses: string[] = [];
+
+        if (rawPointerTokens.length > 4) {
+          warnings.push(
+            `Claim ${currentClaim.claimId} line ${currentClaim.serviceLines.length + 1}: SV107 lists ${rawPointerTokens.length} diagnosis pointers (X12 837P allows up to 4).`
+          );
+        }
+
+        for (const token of rawPointerTokens) {
+          if (!/^\d+$/.test(token)) {
+            warnings.push(
+              `Claim ${currentClaim.claimId} line ${currentClaim.serviceLines.length + 1}: non-numeric diagnosis pointer "${token}".`
+            );
+            continue;
+          }
+          const ptr = Number(token);
+          if (ptr < 1 || ptr > 12) {
+            warnings.push(
+              `Claim ${currentClaim.claimId} line ${currentClaim.serviceLines.length + 1}: diagnosis pointer ${ptr} outside valid X12 range (1–12).`
+            );
+            continue;
+          }
+          diagnosisPointers.push(ptr);
+          const dx = currentClaim.diagnoses[ptr - 1];
+          if (dx) {
+            linkedDiagnoses.push(dx.formattedCode);
+          } else {
+            warnings.push(
+              `Claim ${currentClaim.claimId} line ${currentClaim.serviceLines.length + 1}: diagnosis pointer ${ptr} has no matching HI diagnosis (claim has ${currentClaim.diagnoses.length}).`
+            );
+          }
+        }
 
         currentLine = {
           lineNumber: currentClaim.serviceLines.length + 1,
@@ -317,9 +448,12 @@ export function parseEdi837(rawInput: string): Edi837Document {
           units: el[4] ? parseX12Amount(el[4]) : 1,
           placeOfService: el[5] || currentClaim.placeOfService,
           serviceDate: "",
-          diagnosisPointers: pointerParts,
+          diagnosisPointers,
           linkedDiagnoses,
           lineControlNumber: "",
+          lineRenderingProviderName: "",
+          lineRenderingProviderNpi: "",
+          linePriorAuthNumber: "",
         };
         currentClaim.serviceLines.push(currentLine);
         break;
@@ -331,6 +465,7 @@ export function parseEdi837(rawInput: string): Edi837Document {
         const procedureCode = procParts[1] || procParts[0] || "";
         const modifiers = procParts.slice(2).filter(Boolean);
 
+        // X12 837I SV2 institutional lines do not carry diagnosis pointers; leave linkedDiagnoses empty
         currentLine = {
           lineNumber: currentClaim.serviceLines.length + 1,
           serviceType: "SV2",
@@ -343,8 +478,11 @@ export function parseEdi837(rawInput: string): Edi837Document {
           placeOfService: currentClaim.placeOfService,
           serviceDate: "",
           diagnosisPointers: [],
-          linkedDiagnoses: currentClaim.diagnoses.slice(0, 4).map((d) => d.formattedCode),
+          linkedDiagnoses: [],
           lineControlNumber: "",
+          lineRenderingProviderName: "",
+          lineRenderingProviderNpi: "",
+          linePriorAuthNumber: "",
         };
         currentClaim.serviceLines.push(currentLine);
         break;
@@ -355,9 +493,14 @@ export function parseEdi837(rawInput: string): Edi837Document {
         const formatted = formatX12Date(el[3]);
         if (currentLine && qual === "472") {
           currentLine.serviceDate = formatted;
-        } else if (currentClaim && (qual === "434" || qual === "472" || qual === "431")) {
-          if (!currentClaim.statementDate) {
-            currentClaim.statementDate = formatted;
+        } else if (currentClaim) {
+          if (qual === "434" || qual === "472") {
+            if (!currentClaim.statementDate) {
+              currentClaim.statementDate = formatted;
+            }
+          } else if (qual === "431") {
+            // Illness onset date kept separate so it never masquerades as Service Date
+            currentClaim.onsetDate = formatted;
           }
         }
         break;
@@ -378,6 +521,11 @@ export function parseEdi837(rawInput: string): Edi837Document {
     serviceLineCount += claim.serviceLines.length;
     if (claim.billingProviderNpi) billingNpis.add(claim.billingProviderNpi);
     if (claim.renderingProviderNpi) renderingNpis.add(claim.renderingProviderNpi);
+    for (const line of claim.serviceLines) {
+      if (line.lineRenderingProviderNpi) {
+        renderingNpis.add(line.lineRenderingProviderNpi);
+      }
+    }
   }
 
   return {
@@ -387,7 +535,7 @@ export function parseEdi837(rawInput: string): Edi837Document {
     segments: tokenized.segments,
     transactionFormat: detect837Format(version),
     version,
-    batchId,
+    batchId: firstBatchId,
     creationDate,
     submitterName,
     receiverName,
@@ -435,7 +583,7 @@ export function export837ServiceLinesCsv(doc: Edi837Document): string {
     const allDx = claim.diagnoses.map((d) => d.formattedCode).join("; ");
     if (claim.serviceLines.length === 0) {
       rows.push([
-        doc.batchId,
+        claim.batchId || doc.batchId,
         doc.transactionFormat,
         claim.claimId,
         claim.payerName,
@@ -464,7 +612,7 @@ export function export837ServiceLinesCsv(doc: Edi837Document): string {
 
     for (const line of claim.serviceLines) {
       rows.push([
-        doc.batchId,
+        claim.batchId || doc.batchId,
         doc.transactionFormat,
         claim.claimId,
         claim.payerName,
@@ -472,8 +620,8 @@ export function export837ServiceLinesCsv(doc: Edi837Document): string {
         claim.billingProviderName,
         claim.billingProviderNpi,
         claim.billingProviderTaxonomy,
-        claim.renderingProviderName,
-        claim.renderingProviderNpi,
+        line.lineRenderingProviderName || claim.renderingProviderName,
+        line.lineRenderingProviderNpi || claim.renderingProviderNpi,
         claim.patientName,
         claim.subscriberId,
         line.lineNumber,
@@ -512,7 +660,7 @@ export function export837ClaimsCsv(doc: Edi837Document): string {
   ];
 
   const rows = doc.claims.map((claim) => [
-    doc.batchId,
+    claim.batchId || doc.batchId,
     claim.claimId,
     claim.payerName,
     claim.billingProviderName,

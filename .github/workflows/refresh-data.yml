@@ -1,21 +1,20 @@
-name: Verify & Refresh Reference Data
+name: CI & Reference Data Verification
 
 on:
   schedule:
     # Weekly Monday at 07:15 UTC
     - cron: "15 7 * * 1"
   workflow_dispatch:
+  pull_request:
   push:
-    paths:
-      - "src/data/**"
-      - "scripts/refresh-data.ts"
-      - ".github/workflows/refresh-data.yml"
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
-  verify-data:
+  verify-data-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,5 +37,5 @@ jobs:
       - name: Verify reference data SHA-256 manifest
         run: pnpm run data:check
 
-      - name: Run unit test suite
-        run: pnpm test
+      - name: Typecheck, Lint, Unit Tests & Production Build
+        run: pnpm typecheck && pnpm lint && pnpm test && pnpm build

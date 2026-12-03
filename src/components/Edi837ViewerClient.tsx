@@ -13,7 +13,7 @@ import {
   Upload,
   XCircle,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { downloadCsvFile } from "@/lib/csv";
 import {
   export837ClaimsCsv,
@@ -38,22 +38,24 @@ export function Edi837ViewerClient() {
   const [activeTab, setActiveTab] = useState<"claims" | "segments">("claims");
   const [fileError, setFileError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [showAllSegments, setShowAllSegments] = useState(false);
+  const deferredEdi = useDeferredValue(rawEdi);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const { doc, parseError } = useMemo<{
     doc: Edi837Document | null;
     parseError: string | null;
   }>(() => {
-    if (!rawEdi.trim()) return { doc: null, parseError: null };
+    if (!deferredEdi.trim()) return { doc: null, parseError: null };
     try {
-      return { doc: parseEdi837(rawEdi), parseError: null };
+      return { doc: parseEdi837(deferredEdi), parseError: null };
     } catch (err) {
       return {
         doc: null,
         parseError: err instanceof Error ? err.message : "Failed to parse X12 837 input.",
       };
     }
-  }, [rawEdi]);
+  }, [deferredEdi]);
 
   const loadLocalFile = (file: File) => {
     setFileError(null);
@@ -163,6 +165,8 @@ export function Edi837ViewerClient() {
             id="edi-837-input"
             rows={5}
             spellCheck={false}
+            data-gramm="false"
+            data-gramm_editor="false"
             value={rawEdi}
             onChange={(e) => {
               setRawEdi(e.target.value);
@@ -502,7 +506,7 @@ export function Edi837ViewerClient() {
           ) : (
             <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200">
               <div className="max-h-[540px] overflow-auto font-mono leading-relaxed">
-                {doc.segments.map((seg) => (
+                {(showAllSegments ? doc.segments : doc.segments.slice(0, 500)).map((seg) => (
                   <div
                     key={seg.index}
                     className="flex gap-3 border-b border-slate-800/80 py-1 hover:bg-slate-900"
@@ -514,6 +518,11 @@ export function Edi837ViewerClient() {
                     <span className="break-all text-slate-200">{seg.raw}</span>
                   </div>
                 ))}
+                {!showAllSegments && doc.segments.length > 500 && (
+                  <div className="py-3 text-center">
+                    <button type="button" onClick={() => setShowAllSegments(true)} className="inline-flex min-h-11 items-center rounded-md bg-slate-800 px-4 text-xs font-semibold text-teal-300 hover:bg-slate-700">Show all {doc.segments.length} segments</button>
+                  </div>
+                )}
               </div>
             </div>
           )}

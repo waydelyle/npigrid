@@ -16,7 +16,7 @@ const NPPES_BASE_URL = "https://npiregistry.cms.hhs.gov/api/";
 const NPPES_EXPECTED_ORIGIN = "https://npiregistry.cms.hhs.gov";
 const NPPES_TIMEOUT_MS = 12_000; // Strictly <= 20s
 const NPPES_MAX_RETRIES = 0; // Zero retries to avoid upstream amplification
-const MAX_UPSTREAM_BYTES = 2 * 1024 * 1024; // 2 MB payload ceiling
+const MAX_UPSTREAM_BYTES = 2 * 1024 * 1024; // 2 MB strict byte ceiling
 
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const CACHE_MAX_ENTRIES = 500;
@@ -252,7 +252,6 @@ export function buildSafeNppesUrl(query: NpiSearchQuery): URL {
   if (query.state) url.searchParams.set("state", query.state);
   if (query.postal_code) url.searchParams.set("postal_code", query.postal_code);
 
-  // Explicit SSRF invariant verification
   if (url.origin !== NPPES_EXPECTED_ORIGIN || url.pathname !== "/api/") {
     throw new Error("Blocked unexpected upstream URL target.");
   }
@@ -296,6 +295,66 @@ export class NppesUpstreamError extends Error {
   }
 }
 
+/**
+ * Streams a fetch Response body enforcing a strict UTF-8 byte cap,
+ * protecting against chunked upstream responses without Content-Length.
+ */
+export async function readResponseTextWithByteLimit(
+  response: Response,
+  maxBytes: number
+): Promise<string> {
+  const contentLength = Number(response.headers.get("content-length") || "0");
+  if (contentLength > maxBytes) {
+    throw new NppesUpstreamError(
+      "CMS NPPES response exceeded safety size limit.",
+      502
+    );
+  }
+
+  if (!response.body) {
+    const text = await response.text();
+    if (Buffer.byteLength(text, "utf8") > maxBytes) {
+      throw new NppesUpstreamError(
+        "CMS NPPES response exceeded safety size limit.",
+        502
+      );
+    }
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new NppesUpstreamError(
+          "CMS NPPES response exceeded safety size limit.",
+          502
+        );
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder("utf-8").decode(combined);
+}
+
 export async function queryNppesRegistry(
   query: NpiSearchQuery
 ): Promise<NpiSearchResponse> {
@@ -307,7 +366,6 @@ export async function queryNppesRegistry(
     return { ...cached, cached: true };
   }
 
-  // Strictly maxRetries = 0, timeout <= 12s, redirect: "error"
   const attemptsAllowed = 1 + NPPES_MAX_RETRIES;
   if (attemptsAllowed !== 1) {
     throw new Error("Upstream retries are disabled.");
@@ -345,21 +403,7 @@ export async function queryNppesRegistry(
     );
   }
 
-  const contentLength = Number(response.headers.get("content-length") || "0");
-  if (contentLength > MAX_UPSTREAM_BYTES) {
-    throw new NppesUpstreamError(
-      "CMS NPPES response exceeded safety size limit.",
-      502
-    );
-  }
-
-  const text = await response.text();
-  if (text.length > MAX_UPSTREAM_BYTES) {
-    throw new NppesUpstreamError(
-      "CMS NPPES response exceeded safety size limit.",
-      502
-    );
-  }
+  const text = await readResponseTextWithByteLimit(response, MAX_UPSTREAM_BYTES);
 
   let payload: RawNppesPayload;
   try {

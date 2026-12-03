@@ -103,8 +103,7 @@ export default function PrivacyPage() {
               For operational reliability and abuse prevention, our server temporarily
               caches public CMS NPPES query responses in volatile memory for up to 10
               minutes and maintains in-memory per-IP rate-limiting counters that reset
-              automatically after 60 seconds. We do not build user profiles or sell lookup
-              logs.
+              automatically after 60 seconds. Standard hosting-provider (Vercel) HTTP access logs may retain IP addresses and request metadata for server endpoints like /api/npi/search for short-term operational diagnostics; EDI 835/837 files never hit our servers and never appear in any server log. We do not build user profiles or sell lookup logs.
             </p>
           </section>
 

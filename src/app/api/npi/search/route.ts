@@ -98,7 +98,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return jsonError(400, "Unable to read request body.");
   }
 
-  if (bodyText.length > MAX_POST_BODY_BYTES) {
+  if (Buffer.byteLength(bodyText, "utf8") > MAX_POST_BODY_BYTES) {
     return jsonError(413, "Request payload too large.");
   }
 

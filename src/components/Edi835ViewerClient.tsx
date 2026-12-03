@@ -12,7 +12,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { downloadCsvFile } from "@/lib/csv";
 import {
   export835ClaimsCsv,
@@ -37,22 +37,24 @@ export function Edi835ViewerClient() {
   const [activeTab, setActiveTab] = useState<"claims" | "segments">("claims");
   const [fileError, setFileError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [showAllSegments, setShowAllSegments] = useState(false);
+  const deferredEdi = useDeferredValue(rawEdi);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const { doc, parseError } = useMemo<{
     doc: Edi835Document | null;
     parseError: string | null;
   }>(() => {
-    if (!rawEdi.trim()) return { doc: null, parseError: null };
+    if (!deferredEdi.trim()) return { doc: null, parseError: null };
     try {
-      return { doc: parseEdi835(rawEdi), parseError: null };
+      return { doc: parseEdi835(deferredEdi), parseError: null };
     } catch (err) {
       return {
         doc: null,
         parseError: err instanceof Error ? err.message : "Failed to parse X12 835 input.",
       };
     }
-  }, [rawEdi]);
+  }, [deferredEdi]);
 
   const loadLocalFile = (file: File) => {
     setFileError(null);
@@ -162,6 +164,8 @@ export function Edi835ViewerClient() {
             id="edi-835-input"
             rows={5}
             spellCheck={false}
+            data-gramm="false"
+            data-gramm_editor="false"
             value={rawEdi}
             onChange={(e) => {
               setRawEdi(e.target.value);
@@ -204,7 +208,7 @@ export function Edi835ViewerClient() {
                 BPR Check / EFT Total
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-teal-950 tabular-nums">
-                {fmtUsd(doc.payment.totalPaid)}
+                {fmtUsd(doc.payment.signedTotalPaid)}
               </p>
               <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800">
                 <CheckCircle2 className="h-3 w-3" />
@@ -293,12 +297,12 @@ export function Edi835ViewerClient() {
                 {[doc.payee.addressLine, doc.payee.cityStateZip].filter(Boolean).join(" · ") || "—"}
               </p>
               <div className="-my-1.5 flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-teal-800">
-                {doc.payee.idCode && (
+                {doc.payee.npi && (
                   <Link
-                    href={`/?npi=${doc.payee.idCode}`}
+                    href={`/?npi=${doc.payee.npi}`}
                     className="inline-flex min-h-11 items-center font-semibold underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700"
                   >
-                    NPI: {doc.payee.idCode}
+                    NPI: {doc.payee.npi}
                   </Link>
                 )}
                 {doc.payee.taxId && <span className="text-slate-500">TIN: {doc.payee.taxId}</span>}
@@ -572,7 +576,7 @@ export function Edi835ViewerClient() {
           ) : (
             <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200">
               <div className="max-h-[540px] overflow-auto font-mono leading-relaxed">
-                {doc.segments.map((seg) => (
+                {(showAllSegments ? doc.segments : doc.segments.slice(0, 500)).map((seg) => (
                   <div
                     key={seg.index}
                     className="flex gap-3 border-b border-slate-800/80 py-1 hover:bg-slate-900"
@@ -584,6 +588,11 @@ export function Edi835ViewerClient() {
                     <span className="break-all text-slate-200">{seg.raw}</span>
                   </div>
                 ))}
+                {!showAllSegments && doc.segments.length > 500 && (
+                  <div className="py-3 text-center">
+                    <button type="button" onClick={() => setShowAllSegments(true)} className="inline-flex min-h-11 items-center rounded-md bg-slate-800 px-4 text-xs font-semibold text-teal-300 hover:bg-slate-700">Show all {doc.segments.length} segments</button>
+                  </div>
+                )}
               </div>
             </div>
           )}

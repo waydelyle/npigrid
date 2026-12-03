@@ -139,6 +139,8 @@ export function BulkNpiValidatorClient() {
           id="bulk-npi-textarea"
           rows={7}
           spellCheck={false}
+          data-gramm="false"
+          data-gramm_editor="false"
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
           placeholder={"1881018208\n1922090554\n1740480391"}

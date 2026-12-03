@@ -104,8 +104,7 @@ export default function MethodologyPage() {
               <code className="font-mono text-xs">/api/npi/search</code> locked strictly to{" "}
               <code className="font-mono text-xs">https://npiregistry.cms.hhs.gov/api/</code>{" "}
               with Zod parameter allowlisting, strict Origin/Sec-Fetch-Site verification,
-              per-IP rate limiting, a 12-second upstream timeout, zero retry amplification,
-              and a 10-minute short-lived edge cache for repeat queries.
+              per-IP sliding-window and daily rate limiting, a 12-second upstream timeout, zero retry amplification, a 2 MB streaming payload ceiling, and a 10-minute in-memory server instance cache for repeat queries.
             </p>
           </section>
 

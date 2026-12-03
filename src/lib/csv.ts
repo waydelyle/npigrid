@@ -3,10 +3,13 @@
  * Runs 100% client-side for HIPAA-safe local exports.
  */
 
-const FORMULA_TRIGGER = /^[=+\-@\t\r]/;
+// Neutralizes standard and full-width formula triggers, including after leading whitespace/control chars
+const FORMULA_TRIGGER = /^[\s\u200B-\u200D\uFEFF]*[=+\-@\t\r\n＝＋－＠]/;
 const PURE_SIGNED_NUMBER = /^[+-]?\d+(\.\d+)?$/;
 
-export function sanitizeCsvCell(value: string | number | boolean | null | undefined): string {
+export function sanitizeCsvCell(
+  value: string | number | boolean | null | undefined
+): string {
   if (value === null || value === undefined) return "";
   const str = String(value);
 

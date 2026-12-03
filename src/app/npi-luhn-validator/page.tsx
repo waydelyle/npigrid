@@ -12,7 +12,7 @@ export default function BulkNpiValidatorPage() {
       <JsonLd routeKey="npiLuhnValidator" />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header className="mb-6">
-          <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
+          <span className="eyebrow">
             ISO/IEC 7812 · CMS 80840 Check-Digit Engine
           </span>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">

@@ -19,20 +19,20 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-t-2 border-b border-t-slate-900 border-b-slate-300/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="group flex min-h-11 items-center gap-2.5 rounded-lg pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
           <span
-            className="grid h-9 w-9 shrink-0 grid-cols-2 gap-0.5 rounded-lg bg-slate-900 p-1.5 shadow-xs transition-transform group-hover:scale-[1.02]"
+            className="grid h-9 w-9 shrink-0 grid-cols-2 gap-[3px] rounded-md bg-slate-900 p-[7px]"
             aria-hidden="true"
           >
-            <span className="rounded-[2px] bg-teal-400" />
-            <span className="rounded-[2px] bg-slate-100" />
-            <span className="rounded-[2px] bg-slate-100" />
-            <span className="rounded-[2px] bg-teal-600" />
+            <span className="rounded-[1px] bg-teal-400" />
+            <span className="rounded-[1px] bg-slate-100" />
+            <span className="rounded-[1px] bg-slate-100" />
+            <span className="rounded-[1px] bg-teal-500" />
           </span>
           <span className="flex flex-col">
             <span className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
@@ -53,10 +53,11 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`relative inline-flex min-h-11 items-center rounded-md px-3 text-[13.5px] font-semibold transition-colors ${
                   active
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                    ? "text-slate-950 after:absolute after:inset-x-3 after:-bottom-[11px] after:h-[3px] after:bg-teal-600"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
                 }`}
               >
                 {item.label}
@@ -68,7 +69,7 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 xl:flex">
           <Link
             href="/privacy"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50/80 px-3 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-teal-700/35 bg-white px-3 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-teal-900 transition-colors hover:bg-teal-50"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
             Zero-Upload EDI
@@ -82,7 +83,7 @@ export function SiteHeader() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 lg:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -104,7 +105,8 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex min-h-11 items-center justify-between rounded-lg px-3.5 text-sm font-semibold ${
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-center justify-between rounded-md px-3.5 text-sm font-semibold ${
                     active
                       ? "bg-slate-900 text-white"
                       : "text-slate-800 hover:bg-slate-100"

@@ -10,7 +10,7 @@ export default function ContactPage() {
     <>
       <JsonLd routeKey="contact" />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
+        <span className="eyebrow">
           Contact NPIGrid
         </span>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">

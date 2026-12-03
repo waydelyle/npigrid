@@ -48,12 +48,12 @@ export function TaxonomyDirectoryClient() {
   return (
     <div className="space-y-6">
       {/* Filter Controls */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
           <div className="md:col-span-5">
             <label
               htmlFor="taxonomy-search"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               Search Code, Specialty, or Medicare Crosswalk
             </label>
@@ -68,14 +68,14 @@ export function TaxonomyDirectoryClient() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. 207R00000X, Cardiology, Hospital, 50, FQHC"
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-9 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -86,7 +86,7 @@ export function TaxonomyDirectoryClient() {
           <div className="md:col-span-4">
             <label
               htmlFor="taxonomy-grouping"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               NUCC Grouping
             </label>
@@ -94,7 +94,7 @@ export function TaxonomyDirectoryClient() {
               id="taxonomy-grouping"
               value={grouping}
               onChange={(e) => setGrouping(e.target.value)}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
             >
               <option value="">All Groupings ({TAXONOMY_GROUPINGS.length})</option>
               {TAXONOMY_GROUPINGS.map((g) => (
@@ -108,7 +108,7 @@ export function TaxonomyDirectoryClient() {
           <div className="md:col-span-3">
             <label
               htmlFor="taxonomy-entity"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               NPI Entity Eligibility
             </label>
@@ -118,7 +118,7 @@ export function TaxonomyDirectoryClient() {
               onChange={(e) =>
                 setEligibility(e.target.value as "" | TaxonomyEntityEligibility)
               }
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
             >
               <option value="">All Entity Types</option>
               <option value="NPI-1">Type 1 — Individual</option>
@@ -150,16 +150,16 @@ export function TaxonomyDirectoryClient() {
       </div>
 
       {/* Directory Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-300/90 bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            <thead className="border-b border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
               <tr>
-                <th className="px-4 py-3">NUCC Code</th>
+                <th scope="col" className="w-[150px] px-4 py-3">NUCC Code</th>
                 <th className="px-4 py-3">Grouping → Classification → Specialization</th>
                 <th className="px-4 py-3">Medicare Specialty</th>
-                <th className="px-4 py-3">Entity Type</th>
-                <th className="px-4 py-3 text-right">Live NPPES</th>
+                <th scope="col" className="w-[130px] px-4 py-3">Entity Type</th>
+                <th scope="col" className="w-[120px] px-4 py-3 text-right">Live NPPES</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -177,7 +177,7 @@ export function TaxonomyDirectoryClient() {
                         type="button"
                         onClick={() => handleCopy(item.code)}
                         title="Copy taxonomy code"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono text-xs font-bold text-slate-900 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono text-[13px] font-semibold text-slate-950 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
                       >
                         {item.code}
                         {copiedCode === item.code ? (
@@ -219,10 +219,10 @@ export function TaxonomyDirectoryClient() {
                     </td>
                     <td className="px-4 py-3.5">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                           item.entityEligibility === "NPI-2"
-                            ? "bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200"
-                            : "bg-sky-50 text-sky-800 ring-1 ring-sky-200"
+                            ? "bg-slate-900 text-white"
+                            : "bg-white text-slate-800 ring-1 ring-slate-300"
                         }`}
                       >
                         {item.entityEligibility === "NPI-2"
@@ -235,7 +235,7 @@ export function TaxonomyDirectoryClient() {
                         href={`/?taxonomy=${encodeURIComponent(
                           item.specialization || item.classification
                         )}`}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap text-teal-800 hover:bg-teal-50"
                       >
                         Find NPIs
                         <ExternalLink className="h-3 w-3" />

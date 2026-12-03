@@ -10,7 +10,7 @@ export default function TermsPage() {
     <>
       <JsonLd routeKey="terms" />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
+        <span className="eyebrow">
           Terms of Use
         </span>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -72,7 +72,7 @@ export default function TermsPage() {
               You remain solely responsible for safeguarding exported CSV files on your own
               workstation in accordance with your organization&apos;s HIPAA Security Rule
               policies. See our{" "}
-              <Link href="/privacy" className="font-semibold text-teal-800 underline">
+              <Link href="/privacy" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                 Privacy Policy
               </Link>{" "}
               for architectural details.

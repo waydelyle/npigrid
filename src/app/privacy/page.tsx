@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { HipaaShieldBanner } from "@/components/HipaaShieldBanner";
 import { JsonLd } from "@/components/JsonLd";
 import { buildRouteMetadata } from "@/lib/seo";
 
@@ -11,9 +11,7 @@ export default function PrivacyPage() {
     <>
       <JsonLd routeKey="privacy" />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
-          Privacy Policy &amp; HIPAA-Safe Architecture Disclosure
-        </span>
+        <span className="eyebrow">Privacy Policy &amp; HIPAA-Safe Architecture Disclosure</span>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
           Privacy Policy &amp; Zero-PHI Local Processing Guarantee
         </h1>
@@ -22,24 +20,22 @@ export default function PrivacyPage() {
         </p>
 
         {/* Critical HIPAA-Safe Callout */}
-        <div className="mt-6 rounded-2xl border border-teal-300 bg-teal-50/80 p-5 text-teal-950">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-teal-700" />
-            <div>
-              <h2 className="text-base font-extrabold text-teal-950">
-                Critical HIPAA-Safe Disclosure: Zero PHI Leaves Your Browser
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-teal-900">
-                All <strong>EDI 835 ERA</strong>, <strong>EDI 837P / 837I</strong>, and{" "}
-                <strong>Bulk NPI Validator</strong> tools on NPIGrid execute{" "}
-                <strong>100% locally inside your web browser&apos;s JavaScript runtime</strong>.
-                When you drop, open, or paste an X12 835 or 837 file, zero file contents,
-                zero patient names, zero member IDs, and zero Protected Health Information
-                (PHI) are ever transmitted over the network or touched by NPIGrid servers.
-                You can verify this directly in your browser&apos;s Network Developer Tools.
-              </p>
-            </div>
-          </div>
+        <div className="mt-6">
+          <HipaaShieldBanner toolLabel="Every EDI and bulk NPI tool on NPIGrid" headingLevel="h2">
+            <p>
+              All <strong className="text-slate-900">EDI 835 ERA</strong>,{" "}
+              <strong className="text-slate-900">EDI 837P / 837I</strong>, and{" "}
+              <strong className="text-slate-900">Bulk NPI Validator</strong> tools on NPIGrid
+              execute{" "}
+              <strong className="text-slate-900">
+                100% locally inside your web browser&apos;s JavaScript runtime
+              </strong>
+              . When you drop, open, or paste an X12 835 or 837 file, zero file contents,
+              zero patient names, zero member IDs, and zero Protected Health Information
+              (PHI) are ever transmitted over the network or touched by NPIGrid servers.
+              You can verify this directly in your browser&apos;s Network Developer Tools.
+            </p>
+          </HipaaShieldBanner>
         </div>
 
         <div className="mt-8 space-y-6 rounded-2xl border border-slate-200/90 bg-white p-6 text-sm leading-relaxed text-slate-700 shadow-xs sm:p-8">
@@ -54,29 +50,29 @@ export default function PrivacyPage() {
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                <Link href="/edi-835-viewer" className="font-semibold text-teal-800 underline">
+                <Link href="/edi-835-viewer" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                   /edi-835-viewer
                 </Link>{" "}
                 — X12 835 Electronic Remittance Advice viewer &amp; CSV exporter
               </li>
               <li>
-                <Link href="/edi-837-to-csv" className="font-semibold text-teal-800 underline">
+                <Link href="/edi-837-to-csv" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                   /edi-837-to-csv
                 </Link>{" "}
                 — X12 837P / 837I healthcare claim viewer &amp; CSV exporter
               </li>
               <li>
-                <Link href="/npi-luhn-validator" className="font-semibold text-teal-800 underline">
+                <Link href="/npi-luhn-validator" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                   /npi-luhn-validator
                 </Link>{" "}
                 — Bulk NPI Luhn 80840 validator &amp; CSV exporter
               </li>
               <li>
-                <Link href="/taxonomy-codes" className="font-semibold text-teal-800 underline">
+                <Link href="/taxonomy-codes" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                   /taxonomy-codes
                 </Link>{" "}
                 and{" "}
-                <Link href="/carc-rarc-codes" className="font-semibold text-teal-800 underline">
+                <Link href="/carc-rarc-codes" className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700">
                   /carc-rarc-codes
                 </Link>{" "}
                 — Client-side reference filtering
@@ -132,7 +128,7 @@ export default function PrivacyPage() {
               architecture can be directed to{" "}
               <a
                 href="mailto:hello@npigrid.com"
-                className="font-semibold text-teal-800 underline"
+                className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700"
               >
                 hello@npigrid.com
               </a>

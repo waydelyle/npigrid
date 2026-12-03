@@ -72,12 +72,12 @@ export function CarcRarcDirectoryClient() {
       </div>
 
       {/* Search & Filter Panel */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
           <div className="md:col-span-5">
             <label
               htmlFor="carc-search"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               Search CARC / RARC Code or Denial Phrase
             </label>
@@ -92,14 +92,14 @@ export function CarcRarcDirectoryClient() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. CO-45, PR-1, 16, 97, MA130, N519, timely filing"
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-9 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -110,7 +110,7 @@ export function CarcRarcDirectoryClient() {
           <div className="md:col-span-3">
             <label
               htmlFor="carc-type"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               Code List
             </label>
@@ -118,7 +118,7 @@ export function CarcRarcDirectoryClient() {
               id="carc-type"
               value={codeType}
               onChange={(e) => setCodeType(e.target.value as "ALL" | "CARC" | "RARC")}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
             >
               <option value="ALL">All (CARC + RARC)</option>
               <option value="CARC">CARC — Reason Codes</option>
@@ -129,7 +129,7 @@ export function CarcRarcDirectoryClient() {
           <div className="md:col-span-4">
             <label
               htmlFor="carc-category"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
             >
               Denial / Adjustment Category
             </label>
@@ -137,7 +137,7 @@ export function CarcRarcDirectoryClient() {
               id="carc-category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as "" | CodeCategory)}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
             >
               <option value="">All Categories</option>
               {CATEGORIES.map((cat) => (
@@ -182,7 +182,7 @@ export function CarcRarcDirectoryClient() {
           filtered.map((entry) => (
             <article
               key={`${entry.type}-${entry.code}`}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
+              className="flex flex-col justify-between rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -191,7 +191,7 @@ export function CarcRarcDirectoryClient() {
                       className={`rounded-md px-2.5 py-1 font-mono text-sm font-extrabold ${
                         entry.type === "CARC"
                           ? "bg-slate-900 text-white"
-                          : "bg-indigo-950 text-indigo-100"
+                          : "bg-teal-800 text-white"
                       }`}
                     >
                       {entry.type} {entry.code}
@@ -219,7 +219,7 @@ export function CarcRarcDirectoryClient() {
               </div>
 
               <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-teal-800">
+                <span className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-teal-800">
                   Revenue Cycle Action Playbook · {entry.category}
                 </span>
                 <p className="mt-1 text-xs leading-relaxed text-slate-800">

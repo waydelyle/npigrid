@@ -85,7 +85,7 @@ export function Edi837ViewerClient() {
   return (
     <div className="space-y-6">
       {/* Local Input Card */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
@@ -169,7 +169,7 @@ export function Edi837ViewerClient() {
               setFileName("pasted-x12-837.edi");
             }}
             placeholder="Drop an .837 / .edi claim batch file here or paste raw X12 837P / 837I segments..."
-            className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
           />
         </div>
 
@@ -201,7 +201,7 @@ export function Edi837ViewerClient() {
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
             <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-900">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-teal-900">
                 Total Billed Charges
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-teal-950 tabular-nums">
@@ -213,7 +213,7 @@ export function Edi837ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Claims / Service Lines
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -228,7 +228,7 @@ export function Edi837ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Batch ID &amp; Date
               </span>
               <p className="mt-1 truncate font-mono text-sm font-bold text-slate-950">
@@ -240,7 +240,7 @@ export function Edi837ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Billing / Rendering NPIs
               </span>
               <p className="mt-1 font-mono text-sm font-bold text-slate-950">
@@ -318,7 +318,7 @@ export function Edi837ViewerClient() {
               {doc.claims.map((claim, idx) => (
                 <article
                   key={`${claim.claimId}-${idx}`}
-                  className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"
+                  className="overflow-hidden rounded-xl border border-slate-300/90 bg-white shadow-xs"
                 >
                   <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
@@ -330,7 +330,7 @@ export function Edi837ViewerClient() {
                           {claim.payerResponsibility} · POS {claim.placeOfService || "—"}
                         </span>
                         {claim.priorAuthNumber && (
-                          <span className="rounded bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-800 ring-1 ring-indigo-200">
+                          <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800 ring-1 ring-slate-300">
                             PA: {claim.priorAuthNumber}
                           </span>
                         )}
@@ -352,7 +352,7 @@ export function Edi837ViewerClient() {
                             <>
                               <Link
                                 href={`/?npi=${claim.billingProviderNpi}`}
-                                className="font-mono font-bold text-teal-800 hover:underline"
+                                className="tap-inline font-mono font-bold text-teal-800 hover:underline"
                               >
                                 {claim.billingProviderNpi}
                               </Link>
@@ -372,7 +372,7 @@ export function Edi837ViewerClient() {
                             <>
                               <Link
                                 href={`/?npi=${claim.renderingProviderNpi}`}
-                                className="font-mono font-bold text-teal-800 hover:underline"
+                                className="tap-inline font-mono font-bold text-teal-800 hover:underline"
                               >
                                 {claim.renderingProviderNpi}
                               </Link>
@@ -391,7 +391,7 @@ export function Edi837ViewerClient() {
                             Taxonomy:{" "}
                             <Link
                               href={`/taxonomy-codes?q=${claim.billingProviderTaxonomy}`}
-                              className="font-mono font-semibold text-slate-800 hover:underline"
+                              className="tap-inline font-mono font-semibold text-slate-800 hover:underline"
                             >
                               {claim.billingProviderTaxonomy}
                             </Link>
@@ -433,7 +433,7 @@ export function Edi837ViewerClient() {
                   {/* Service Lines Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[700px] text-left text-xs">
-                      <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <thead className="border-b border-slate-100 bg-slate-50/50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                         <tr>
                           <th className="px-4 py-2.5">Line</th>
                           <th className="px-4 py-2.5">Service Date</th>

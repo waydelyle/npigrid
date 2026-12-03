@@ -65,35 +65,37 @@ export default function HomePage() {
     <>
       <JsonLd routeKey="home" />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-7 pb-8 sm:px-6 sm:pb-10 lg:px-8">
         {/* Clinical Clearinghouse Hero */}
-        <section className="no-print mb-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-[11px] font-bold tracking-wider uppercase text-teal-900">
-              <span className="h-2 w-2 rounded-full bg-teal-600" />
-              Live Federal CMS NPPES v2.1 API
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+        <section className="no-print mb-6">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="eyebrow">Live Federal CMS NPPES v2.1 API</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-slate-600">
               <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               Zero Patient Data · Local Browser EDI
             </span>
           </div>
 
-          <h1 className="mt-4 max-w-4xl text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+          <h1 className="mt-2.5 text-[28px] leading-[1.12] font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-[34px] xl:text-[36px]">
             Federal CMS NPPES NPI Registry Lookup &amp; Credentialing Desk
           </h1>
 
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Verify any 10-digit National Provider Identifier live against the federal CMS
-            NPPES Registry with instant ISO 7812 Luhn <code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-sm font-semibold text-slate-900">80840</code>{" "}
-            check-digit verification, NUCC taxonomy crosswalks, and printable verification cards.
+          <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-balance text-slate-600 sm:text-base">
+            Verify any 10-digit NPI live against the federal registry with instant ISO 7812{" "}
+            <span className="whitespace-nowrap">
+              Luhn{" "}
+              <code className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[13px] font-semibold text-slate-900">
+                80840
+              </code>
+            </span>{" "}
+            check-digit math, NUCC taxonomy crosswalks, and printable verification cards.
           </p>
         </section>
 
         {/* Interactive Live NPI Lookup */}
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
+            <div className="rounded-xl border border-slate-300 bg-white p-8 font-mono text-xs text-slate-500">
               Loading live CMS NPPES NPI lookup console…
             </div>
           }
@@ -105,9 +107,7 @@ export default function HomePage() {
         <section className="no-print mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
-                Revenue Cycle &amp; Credentialing Toolkit
-              </span>
+              <span className="eyebrow">Revenue Cycle &amp; Credentialing Toolkit</span>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950">
                 Complete NPI, Taxonomy &amp; Private EDI 835 / 837 Desk
               </h2>
@@ -121,21 +121,23 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {SUITE_TOOLS.map((tool) => {
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+            {SUITE_TOOLS.map((tool, index) => {
               const Icon = tool.icon;
               return (
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-teal-400 hover:shadow-sm"
+                  className={`group flex flex-col justify-between rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs transition-colors hover:border-teal-600 ${
+                    index < 2 ? "lg:col-span-3" : "lg:col-span-2"
+                  } ${index === 4 ? "md:col-span-2" : ""}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-teal-300 transition-colors group-hover:bg-teal-700 group-hover:text-white">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-teal-300 transition-colors group-hover:bg-teal-700 group-hover:text-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                      <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
                         {tool.badge}
                       </span>
                     </div>
@@ -146,7 +148,7 @@ export default function HomePage() {
                       {tool.description}
                     </p>
                   </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-teal-800">
+                  <div className="mt-4 inline-flex items-center gap-1.5 border-t border-slate-100 pt-3 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-teal-800">
                     Open Tool
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -161,7 +163,7 @@ export default function HomePage() {
 
         {/* Authoritative NPI Billing Reference */}
         <section className="no-print mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6">
+          <div className="rounded-xl border border-slate-300/90 bg-white p-6 shadow-xs">
             <h2 className="text-lg font-extrabold tracking-tight text-slate-950">
               Type 1 vs. Type 2 NPI on CMS-1500 &amp; X12 837 Claims
             </h2>
@@ -170,31 +172,31 @@ export default function HomePage() {
               clearinghouse 277CA rejections or CARC CO-16 / CO-185 denials.
             </p>
             <div className="mt-4 space-y-3 text-sm">
-              <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-3.5">
-                <p className="font-bold text-sky-950">
+              <div className="rounded-lg border border-slate-200 border-l-[3px] border-l-teal-600 bg-slate-50/70 p-3.5">
+                <p className="font-bold text-slate-950">
                   NPI-1 (Individual Rendering Provider)
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-sky-900/90">
+                <p className="mt-1 text-[13px] leading-relaxed text-slate-700">
                   Assigned to individual clinicians (MD, DO, NP, PA, LCSW, PT, DDS). Goes
                   in <strong>CMS-1500 Box 24J</strong> and X12 837P{" "}
-                  <code className="font-mono font-semibold">Loop 2310B / 2420A NM1*82</code>.
+                  <code className="font-mono text-xs font-semibold text-slate-950">Loop 2310B / 2420A NM1*82</code>.
                 </p>
               </div>
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3.5">
-                <p className="font-bold text-indigo-950">
+              <div className="rounded-lg border border-slate-200 border-l-[3px] border-l-slate-900 bg-slate-50/70 p-3.5">
+                <p className="font-bold text-slate-950">
                   NPI-2 (Organizational Billing Entity)
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-indigo-900/90">
+                <p className="mt-1 text-[13px] leading-relaxed text-slate-700">
                   Assigned to hospitals, group practices, clinics, labs, pharmacies, and
                   incorporated LLC/PC practices. Goes in <strong>CMS-1500 Box 33a</strong>,{" "}
                   <strong>UB-04 FL 56</strong>, and X12 837{" "}
-                  <code className="font-mono font-semibold">Loop 2010AA NM1*85</code>.
+                  <code className="font-mono text-xs font-semibold text-slate-950">Loop 2010AA NM1*85</code>.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6">
+          <div className="rounded-xl border border-slate-300/90 bg-white p-6 shadow-xs">
             <h2 className="text-lg font-extrabold tracking-tight text-slate-950">
               How CMS Luhn <code className="font-mono text-teal-800">80840</code> Check-Digit
               Math Works
@@ -226,7 +228,7 @@ export default function HomePage() {
                   Need to scrub a full credentialing roster? Use the{" "}
                   <Link
                     href="/npi-luhn-validator"
-                    className="font-semibold text-teal-800 underline"
+                    className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700"
                   >
                     Bulk NPI Validator
                   </Link>{" "}

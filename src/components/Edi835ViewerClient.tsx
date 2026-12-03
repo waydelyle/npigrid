@@ -84,7 +84,7 @@ export function Edi835ViewerClient() {
   return (
     <div className="space-y-6">
       {/* Local File Drop & Raw Input Card */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
@@ -168,7 +168,7 @@ export function Edi835ViewerClient() {
               setFileName("pasted-x12-835.edi");
             }}
             placeholder="Drop an .835 / .edi file here or paste raw X12 835 segments starting with ISA*00*..."
-            className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
           />
         </div>
 
@@ -200,7 +200,7 @@ export function Edi835ViewerClient() {
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
             <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-900">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-teal-900">
                 BPR Check / EFT Total
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-teal-950 tabular-nums">
@@ -215,7 +215,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Total Billed
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -227,7 +227,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Contractual (CO)
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-slate-900 tabular-nums">
@@ -239,7 +239,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Patient Resp (PR)
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-amber-800 tabular-nums">
@@ -251,7 +251,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Payment Trace
               </span>
               <p className="mt-1 truncate font-mono text-sm font-bold text-slate-950">
@@ -264,9 +264,9 @@ export function Edi835ViewerClient() {
           </div>
 
           {/* Payer & Payee Header Card */}
-          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs md:grid-cols-3">
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Loop 1000A · Payer
               </span>
               <p className="mt-1 text-sm font-bold text-slate-950">
@@ -283,7 +283,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Loop 1000B · Payee Provider
               </span>
               <p className="mt-1 text-sm font-bold text-slate-950">
@@ -292,9 +292,12 @@ export function Edi835ViewerClient() {
               <p className="mt-0.5 text-xs text-slate-600">
                 {[doc.payee.addressLine, doc.payee.cityStateZip].filter(Boolean).join(" · ") || "—"}
               </p>
-              <div className="mt-1 flex flex-wrap gap-3 font-mono text-[11px] text-teal-800">
+              <div className="-my-1.5 flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-teal-800">
                 {doc.payee.idCode && (
-                  <Link href={`/?npi=${doc.payee.idCode}`} className="hover:underline">
+                  <Link
+                    href={`/?npi=${doc.payee.idCode}`}
+                    className="inline-flex min-h-11 items-center font-semibold underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700"
+                  >
                     NPI: {doc.payee.idCode}
                   </Link>
                 )}
@@ -303,7 +306,7 @@ export function Edi835ViewerClient() {
             </div>
 
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                 Remittance Envelope
               </span>
               <p className="mt-1 text-sm font-bold text-slate-950">
@@ -387,7 +390,7 @@ export function Edi835ViewerClient() {
                 return (
                   <article
                     key={`${claim.claimId}-${idx}`}
-                    className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"
+                    className="overflow-hidden rounded-xl border border-slate-300/90 bg-white shadow-xs"
                   >
                     <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
@@ -456,11 +459,11 @@ export function Edi835ViewerClient() {
 
                     {/* Claim-level remarks (e.g. MOA MA18 crossover) */}
                     {claim.claimRemarks.length > 0 && (
-                      <div className="border-b border-slate-100 bg-indigo-50/40 px-5 py-2.5 text-xs text-indigo-950">
+                      <div className="border-b border-slate-100 bg-slate-50 px-5 py-2.5 text-xs text-slate-800">
                         <span className="font-bold">Claim Remarks: </span>
                         {claim.claimRemarks.map((r, rIdx) => (
                           <span key={rIdx} className="mr-3">
-                            <code className="rounded bg-indigo-100 px-1.5 py-0.5 font-mono font-bold">
+                            <code className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-950 ring-1 ring-slate-300">
                               {r.code}
                             </code>{" "}
                             {r.title}
@@ -472,7 +475,7 @@ export function Edi835ViewerClient() {
                     {/* Service Lines Table */}
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[760px] text-left text-xs">
-                        <thead className="border-b border-slate-100 bg-white text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <thead className="border-b border-slate-100 bg-white font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
                           <tr>
                             <th className="px-4 py-2.5">DOS</th>
                             <th className="px-4 py-2.5">CPT / Mod</th>
@@ -529,8 +532,8 @@ export function Edi835ViewerClient() {
                                   </div>
                                 ))}
                                 {line.remarks.map((rem, rIdx) => (
-                                  <div key={`r-${rIdx}`} className="text-[11px] text-indigo-900">
-                                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono font-bold text-indigo-900 ring-1 ring-indigo-200">
+                                  <div key={`r-${rIdx}`} className="text-[11px] text-slate-700">
+                                    <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900 ring-1 ring-slate-300">
                                       RARC {rem.code}
                                     </span>{" "}
                                     {rem.title}

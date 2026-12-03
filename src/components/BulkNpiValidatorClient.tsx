@@ -107,11 +107,11 @@ export function BulkNpiValidatorClient() {
   return (
     <div className="space-y-6">
       {/* Input Console */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="bulk-npi-textarea"
-            className="text-xs font-bold tracking-wider uppercase text-slate-700"
+            className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600"
           >
             Paste Up to 250 NPIs (Newline, Comma, Tab, or Space Separated)
           </label>
@@ -155,7 +155,7 @@ export function BulkNpiValidatorClient() {
         {/* Summary KPI Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
               Parsed
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -163,7 +163,7 @@ export function BulkNpiValidatorClient() {
             </p>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-emerald-800">
               Valid Luhn
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-emerald-900 tabular-nums">
@@ -171,7 +171,7 @@ export function BulkNpiValidatorClient() {
             </p>
           </div>
           <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-teal-800">
               Unique Valid
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-teal-900 tabular-nums">
@@ -179,7 +179,7 @@ export function BulkNpiValidatorClient() {
             </p>
           </div>
           <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-rose-800">
               Invalid
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-rose-900 tabular-nums">
@@ -187,7 +187,7 @@ export function BulkNpiValidatorClient() {
             </p>
           </div>
           <div className="col-span-2 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:col-span-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-amber-800">
               Duplicates
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-amber-900 tabular-nums">
@@ -259,10 +259,10 @@ export function BulkNpiValidatorClient() {
       </div>
 
       {/* Results Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-300/90 bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            <thead className="border-b border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
               <tr>
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Input / Normalized</th>

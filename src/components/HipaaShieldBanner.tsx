@@ -1,38 +1,68 @@
-import { ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
+import { Check, ShieldCheck } from "lucide-react";
 
 interface HipaaShieldBannerProps {
   toolLabel: string;
   compact?: boolean;
+  /** Render the headline as a section heading when the seal anchors a policy page. */
+  headingLevel?: "h2" | "p";
+  /** Replaces the default one-sentence explanation. */
+  children?: ReactNode;
 }
 
-export function HipaaShieldBanner({ toolLabel, compact = false }: HipaaShieldBannerProps) {
+const ATTESTATIONS = [
+  "Zero server upload",
+  "Zero PHI stored",
+  "Verifiable in DevTools → Network",
+] as const;
+
+export function HipaaShieldBanner({
+  toolLabel,
+  compact = false,
+  headingLevel = "p",
+  children,
+}: HipaaShieldBannerProps) {
+  const Heading = headingLevel;
+
   return (
     <div
-      className={`rounded-xl border border-teal-200/90 bg-teal-50/70 text-teal-950 ${
-        compact ? "px-3.5 py-2.5" : "px-4 py-3.5"
-      }`}
-      role="status"
+      className="flex overflow-hidden rounded-xl border border-teal-700/35 bg-white shadow-xs"
+      role="note"
       aria-label="HIPAA-safe local browser processing notice"
     >
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white shadow-xs">
-          <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold tracking-wider uppercase text-teal-900">
-              100% Local Browser Processing · HIPAA-Safe
-            </span>
-            <span className="inline-flex items-center rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-800 ring-1 ring-teal-200">
-              ZERO SERVER UPLOAD
-            </span>
+      {/* Seal column */}
+      <div className="flex w-12 shrink-0 items-start justify-center bg-teal-700 pt-3.5 text-white sm:w-14">
+        <ShieldCheck className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className={compact ? "px-4 py-3" : "px-4 py-3.5 sm:px-5"}>
+          <span className="block font-mono text-[11px] font-semibold tracking-[0.09em] uppercase text-teal-800">
+            HIPAA-Safe · Local-Only Processing
+          </span>
+          <Heading className="mt-1 text-[15px] leading-snug font-extrabold tracking-tight text-slate-950 sm:text-base">
+            100% Local Browser Processing · Zero PHI Leaves Your Device
+          </Heading>
+          <div className="mt-1.5 max-w-4xl text-[13px] leading-relaxed text-slate-600 sm:text-sm">
+            {children ?? (
+              <p>
+                {toolLabel}{" "}
+                runs strictly inside your browser&apos;s local memory. Zero EDI
+                files, claim records, or Protected Health Information (PHI) are ever
+                transmitted to or stored on NPIGrid servers.
+              </p>
+            )}
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-teal-900/90 sm:text-sm">
-            {toolLabel} runs strictly inside your browser&apos;s local memory. Zero EDI files,
-            claim records, or Protected Health Information (PHI) are ever transmitted to or
-            stored on NPIGrid servers.
-          </p>
         </div>
+
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t border-teal-700/15 bg-teal-50/60 px-4 py-2 font-mono text-[11px] font-semibold tracking-wide uppercase text-teal-900 sm:px-5">
+          {ATTESTATIONS.map((item) => (
+            <li key={item} className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-teal-700" strokeWidth={3} aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

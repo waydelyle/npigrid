@@ -11,7 +11,7 @@ export default function AboutPage() {
     <>
       <JsonLd routeKey="about" />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <span className="font-mono text-xs font-bold tracking-wider uppercase text-teal-800">
+        <span className="eyebrow">
           About NPIGrid
         </span>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -65,14 +65,14 @@ export default function AboutPage() {
               U.S. Department of Health and Human Services (HHS), the National Uniform Claim
               Committee (NUCC), or ASC X12.
             </p>
-            <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-              <Link href="/methodology" className="text-teal-800 hover:underline">
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-0 text-sm font-semibold">
+              <Link href="/methodology" className="inline-flex min-h-11 items-center text-teal-800 hover:underline">
                 Read our Technical Methodology →
               </Link>
-              <Link href="/privacy" className="text-teal-800 hover:underline">
+              <Link href="/privacy" className="inline-flex min-h-11 items-center text-teal-800 hover:underline">
                 Review our HIPAA-Safe Privacy Policy →
               </Link>
-              <Link href="/contact" className="text-teal-800 hover:underline">
+              <Link href="/contact" className="inline-flex min-h-11 items-center text-teal-800 hover:underline">
                 Contact hello@npigrid.com →
               </Link>
             </div>

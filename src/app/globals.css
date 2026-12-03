@@ -15,12 +15,22 @@
   --color-clinical-soft: #CCFBF1;
 }
 
+/* Surgical radius scale: tighter corners read as instrument panels, not consumer cards. */
+@theme {
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.4375rem;
+  --radius-xl: 0.5625rem;
+  --radius-2xl: 0.6875rem;
+}
+
 @layer base {
   html {
     background-color: #F6F8FB;
     color: #0F172A;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -28,10 +38,103 @@
     color: #0F172A;
     overflow-x: clip;
   }
+
+  /* Clearinghouse ledger grid: a faint ruled field behind every route header that
+     fades out before the working surface begins. */
+  main {
+    position: relative;
+    isolation: isolate;
+  }
+
+  main::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 22rem;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  }
+
+  /* Identifiers, codes, and currency always align digit-for-digit. */
+  code,
+  kbd,
+  samp,
+  pre,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "zero" 1;
+  }
+
+  ::selection {
+    background-color: #99F6E4;
+    color: #0F172A;
+  }
+
+  :where(a, button, [role="tab"], summary):focus-visible {
+    outline: 2px solid #0F766E;
+    outline-offset: 2px;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Inline text links keep their place in the sentence but expose a 44px-tall hit area.
+   Vertical padding on an inline box widens the target without moving the line. */
+.tap-inline {
+  padding-block: 1rem;
+  padding-inline: 0.125rem;
+  margin-inline: -0.125rem;
+  border-radius: 0.25rem;
+  min-width: 2.75rem;
+}
+
+/* Section eyebrow: mono label led by a short teal registration rule. */
+.eyebrow {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #115E59;
+}
+
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 2px;
+  margin-top: 7px;
+  background-color: #0D9488;
 }
 
 /* Crisp Credentialing Verification Sheet print layout */
@@ -41,9 +144,14 @@
     size: letter portrait;
   }
 
+  html,
   body {
     background: #FFFFFF !important;
     color: #0F172A !important;
+  }
+
+  main::before {
+    display: none !important;
   }
 
   .no-print {
@@ -52,8 +160,21 @@
 
   .print-card {
     border: 1.5px solid #0F172A !important;
+    border-radius: 6px !important;
     box-shadow: none !important;
     break-inside: avoid;
     page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-card + .print-card,
+  .print-card-slot + .print-card-slot {
+    margin-top: 0.3in;
+  }
+
+  .print-card a {
+    color: inherit !important;
+    text-decoration: none !important;
   }
 }

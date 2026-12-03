@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useWebMcpTools } from "@/hooks/useWebMcpTools";
+import { npiGridWebMcpTools } from "@/lib/webmcp/npi-tools";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -582,6 +584,7 @@ function AwaitingLookupCard() {
 }
 
 export function NpiLookupClient() {
+  useWebMcpTools(npiGridWebMcpTools);
   const searchParams = useSearchParams();
   const initialNpi = searchParams.get("npi")?.trim() ?? "";
   const initialTax = searchParams.get("taxonomy")?.trim() ?? "";

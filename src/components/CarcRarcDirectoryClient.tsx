@@ -1,6 +1,8 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { useWebMcpTools } from "@/hooks/useWebMcpTools";
+import { npiGridWebMcpTools } from "@/lib/webmcp/npi-tools";
 import { useMemo, useState } from "react";
 import {
   ADJUSTMENT_GROUP_CODES,
@@ -14,6 +16,7 @@ const CATEGORIES: readonly CodeCategory[] = Array.from(
 );
 
 export function CarcRarcDirectoryClient() {
+  useWebMcpTools(npiGridWebMcpTools);
   const [query, setQuery] = useState("");
   const [codeType, setCodeType] = useState<"ALL" | "CARC" | "RARC">("ALL");
   const [groupFilter, setGroupFilter] = useState<"" | AdjustmentGroupCode>("");

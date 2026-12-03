@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useWebMcpTools } from "@/hooks/useWebMcpTools";
+import { npiGridWebMcpTools } from "@/lib/webmcp/npi-tools";
 import {
   AlertTriangle,
   Check,
@@ -31,6 +33,7 @@ const SAMPLE_BATCH = [
 type FilterMode = "all" | "valid" | "invalid" | "duplicates";
 
 export function BulkNpiValidatorClient() {
+  useWebMcpTools(npiGridWebMcpTools);
   const [rawInput, setRawInput] = useState(SAMPLE_BATCH);
   const [filter, setFilter] = useState<FilterMode>("all");
   const [copied, setCopied] = useState(false);

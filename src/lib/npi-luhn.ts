@@ -156,10 +156,16 @@ export function validateBulkNpis(
     .flatMap((chunk) => {
       const trimmed = chunk.trim();
       if (!trimmed) return [];
-      // If a chunk contains multiple whitespace-separated 10-digit tokens (e.g. "1234567893 1881018208"),
-      // split them; otherwise keep single hyphenated/spaced token together (e.g. "188-101-8208").
+      // Split space-separated lists (e.g. "1881018208 12345 1922090554") into individual tokens,
+      // while preserving a single space-grouped 10-digit NPI (e.g. "1922 090 554" or "188 101 8208").
       const parts = trimmed.split(/\s+/);
-      if (parts.length > 1 && parts.every((p) => p.length >= 8)) {
+      const isSingleSpacedNpi =
+        parts.length === 3 &&
+        /^\d{3,4}$/.test(parts[0]) &&
+        /^\d{3}$/.test(parts[1]) &&
+        /^\d{3,4}$/.test(parts[2]) &&
+        parts.join("").length === 10;
+      if (parts.length > 1 && !isSingleSpacedNpi) {
         return parts;
       }
       return [trimmed];

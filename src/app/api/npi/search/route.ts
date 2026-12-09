@@ -134,18 +134,22 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   const sp = request.nextUrl.searchParams;
+  const getNonEmpty = (key: string): string | undefined => {
+    const val = sp.get(key);
+    return val === null || val.trim() === "" ? undefined : val;
+  };
   const rawParams: Record<string, unknown> = {
-    number: sp.get("number") ?? undefined,
-    enumeration_type: sp.get("enumeration_type") ?? undefined,
-    first_name: sp.get("first_name") ?? undefined,
-    last_name: sp.get("last_name") ?? undefined,
-    organization_name: sp.get("organization_name") ?? undefined,
-    taxonomy_description: sp.get("taxonomy_description") ?? undefined,
-    city: sp.get("city") ?? undefined,
-    state: sp.get("state") ?? undefined,
-    postal_code: sp.get("postal_code") ?? undefined,
-    limit: sp.get("limit") ?? undefined,
-    skip: sp.get("skip") ?? undefined,
+    number: getNonEmpty("number"),
+    enumeration_type: getNonEmpty("enumeration_type"),
+    first_name: getNonEmpty("first_name"),
+    last_name: getNonEmpty("last_name"),
+    organization_name: getNonEmpty("organization_name"),
+    taxonomy_description: getNonEmpty("taxonomy_description"),
+    city: getNonEmpty("city"),
+    state: getNonEmpty("state"),
+    postal_code: getNonEmpty("postal_code"),
+    limit: getNonEmpty("limit"),
+    skip: getNonEmpty("skip"),
   };
 
   return handleValidatedSearch(rawParams);

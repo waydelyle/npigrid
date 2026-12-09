@@ -154,9 +154,8 @@ export default function MethodologyPage() {
             </h2>
             <p className="mt-2">
               Our curated NUCC Taxonomy and X12 CARC/RARC reference tables are verified
-              automatically on every build and weekly CI schedule against a tracked SHA-256
-              integrity manifest (<code className="font-mono text-xs">src/data/manifest.json</code>)
-              to ensure format compliance and prevent silent drift.
+              against published NUCC and ASC X12 code lists using automated SHA-256
+              integrity checks to ensure format compliance and prevent silent drift.
             </p>
           </section>
         </div>

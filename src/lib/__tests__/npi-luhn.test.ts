@@ -55,4 +55,33 @@ describe("CMS NPI Luhn 80840 verification", () => {
     expect(capped.totalParsed).toBe(250);
     expect(capped.truncated).toBe(true);
   });
+
+  it("splits space-separated bulk lists even when tokens are shorter than 8 chars, while keeping single spaced NPIs intact", () => {
+    const mixed = validateBulkNpis("1881018208 12345 1922090554");
+    expect(mixed.totalParsed).toBe(3);
+    expect(mixed.validCount).toBe(2);
+    expect(mixed.invalidCount).toBe(1);
+    expect(mixed.entries.map((e) => e.cleaned)).toEqual([
+      "1881018208",
+      "12345",
+      "1922090554",
+    ]);
+    expect(mixed.entries[1].reason).toBe("wrong_length");
+
+    const withLetters = validateBulkNpis("1881018208 abc 1922090554");
+    expect(withLetters.totalParsed).toBe(3);
+    expect(withLetters.validCount).toBe(2);
+    expect(withLetters.entries[1].reason).toBe("non_numeric");
+
+    const twoShort = validateBulkNpis("12345 67890");
+    expect(twoShort.totalParsed).toBe(2);
+    expect(twoShort.invalidCount).toBe(2);
+
+    const singleSpaced = validateBulkNpis("1922 090 554\n188 101 8209");
+    expect(singleSpaced.totalParsed).toBe(2);
+    expect(singleSpaced.entries[0].isValid).toBe(true);
+    expect(singleSpaced.entries[0].cleaned).toBe("1922090554");
+    expect(singleSpaced.entries[1].isValid).toBe(false);
+    expect(singleSpaced.entries[1].suggestedNpi).toBe("1881018208");
+  });
 });

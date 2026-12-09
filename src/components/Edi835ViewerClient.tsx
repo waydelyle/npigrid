@@ -40,6 +40,23 @@ export function Edi835ViewerClient() {
   const [showAllSegments, setShowAllSegments] = useState(false);
   const deferredEdi = useDeferredValue(rawEdi);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const claimsTabRef = useRef<HTMLButtonElement | null>(null);
+  const segmentsTabRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    let nextTab: "claims" | "segments" | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === "ArrowUp") {
+      nextTab = activeTab === "claims" ? "segments" : "claims";
+    } else if (e.key === "Home") {
+      nextTab = "claims";
+    } else if (e.key === "End") {
+      nextTab = "segments";
+    }
+    if (!nextTab) return;
+    e.preventDefault();
+    setActiveTab(nextTab);
+    (nextTab === "claims" ? claimsTabRef : segmentsTabRef).current?.focus();
+  };
 
   const { doc, parseError } = useMemo<{
     doc: Edi835Document | null;
@@ -69,6 +86,7 @@ export function Edi835ViewerClient() {
       const content = typeof reader.result === "string" ? reader.result : "";
       setRawEdi(content);
       setFileName(file.name);
+      setShowAllSegments(false);
     };
     reader.onerror = () => {
       setFileError("Unable to read file locally in browser.");
@@ -111,10 +129,11 @@ export function Edi835ViewerClient() {
                 setRawEdi(SAMPLE_EDI_835);
                 setFileName("synthetic-sample-005010X221A1.835");
                 setFileError(null);
+                setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
-              <Sparkles className="h-3.5 w-3.5 text-teal-700" />
+              <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               Synthetic Sample
             </button>
             <button
@@ -123,10 +142,11 @@ export function Edi835ViewerClient() {
                 setRawEdi("");
                 setFileName("none");
                 setFileError(null);
+                setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
             </button>
           </div>
@@ -170,6 +190,8 @@ export function Edi835ViewerClient() {
             onChange={(e) => {
               setRawEdi(e.target.value);
               setFileName("pasted-x12-835.edi");
+              setFileError(null);
+              setShowAllSegments(false);
             }}
             placeholder="Drop an .835 / .edi file here or paste raw X12 835 segments starting with ISA*00*..."
             className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
@@ -203,19 +225,38 @@ export function Edi835ViewerClient() {
 
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
-            <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4">
-              <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-teal-900">
+            <div
+              className={`rounded-2xl border p-4 ${
+                doc.totals.balancesWithBpr
+                  ? "border-teal-200 bg-teal-50/60"
+                  : "border-amber-300 bg-amber-50/80"
+              }`}
+            >
+              <span
+                className={`font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase ${
+                  doc.totals.balancesWithBpr ? "text-teal-900" : "text-amber-950"
+                }`}
+              >
                 BPR Check / EFT Total
               </span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-teal-950 tabular-nums">
+              <p
+                className={`mt-1 font-mono text-2xl font-extrabold tabular-nums ${
+                  doc.totals.balancesWithBpr ? "text-teal-950" : "text-amber-950"
+                }`}
+              >
                 {fmtUsd(doc.payment.signedTotalPaid)}
               </p>
-              <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800">
-                <CheckCircle2 className="h-3 w-3" />
-                {doc.totals.balancesWithBpr
-                  ? "Balanced with claims"
-                  : `Claim net: ${fmtUsd(doc.totals.reconciledNetPayment)}`}
-              </span>
+              {doc.totals.balancesWithBpr ? (
+                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800">
+                  <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  Balanced with claims
+                </span>
+              ) : (
+                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900">
+                  <AlertTriangle className="h-3 w-3 shrink-0 text-amber-800" aria-hidden="true" />
+                  Out of balance · Claim net: {fmtUsd(doc.totals.reconciledNetPayment)}
+                </span>
+              )}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -299,7 +340,8 @@ export function Edi835ViewerClient() {
               <div className="-my-1.5 flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-teal-800">
                 {doc.payee.npi && (
                   <Link
-                    href={`/?npi=${doc.payee.npi}`}
+                    href={`/?npi=${encodeURIComponent(doc.payee.npi)}`}
+                    prefetch={false}
                     className="inline-flex min-h-11 items-center font-semibold underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700"
                   >
                     NPI: {doc.payee.npi}
@@ -319,43 +361,53 @@ export function Edi835ViewerClient() {
               <p className="mt-0.5 font-mono text-xs text-slate-600">
                 Standard: {doc.version || "005010X221A1"} · {doc.segmentCount} segments
               </p>
-              <p className="mt-1 font-mono text-[11px] text-slate-500">
-                Delimiters: elem <code className="rounded bg-slate-100 px-1">{doc.delimiters.elementSeparator}</code>{" "}
-                comp <code className="rounded bg-slate-100 px-1">{doc.delimiters.componentSeparator}</code>{" "}
-                term <code className="rounded bg-slate-100 px-1">{doc.delimiters.segmentTerminator === "\n" ? "\\n" : doc.delimiters.segmentTerminator}</code>
+              <p className="mt-1 font-mono text-[11px] text-slate-600">
+                Delimiters: elem <code className="rounded bg-slate-100 px-1 text-slate-800">{doc.delimiters.elementSeparator}</code>{" "}
+                comp <code className="rounded bg-slate-100 px-1 text-slate-800">{doc.delimiters.componentSeparator}</code>{" "}
+                term <code className="rounded bg-slate-100 px-1 text-slate-800">{doc.delimiters.segmentTerminator === "\n" ? "\\n" : doc.delimiters.segmentTerminator}</code>
               </p>
             </div>
           </div>
 
           {/* View Tabs + CSV Export Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-2" role="tablist">
+            <div className="flex gap-2" role="tablist" aria-label="EDI 835 view mode">
               <button
+                ref={claimsTabRef}
+                id="edi835-tab-claims"
                 type="button"
                 role="tab"
+                tabIndex={activeTab === "claims" ? 0 : -1}
                 aria-selected={activeTab === "claims"}
+                aria-controls="edi835-panel-claims"
                 onClick={() => setActiveTab("claims")}
+                onKeyDown={handleTabKeyDown}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold ${
                   activeTab === "claims"
                     ? "bg-slate-900 text-white"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <FileText className="h-3.5 w-3.5" />
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 Claims &amp; CARC Breakdown ({doc.claims.length})
               </button>
               <button
+                ref={segmentsTabRef}
+                id="edi835-tab-segments"
                 type="button"
                 role="tab"
+                tabIndex={activeTab === "segments" ? 0 : -1}
                 aria-selected={activeTab === "segments"}
+                aria-controls="edi835-panel-segments"
                 onClick={() => setActiveTab("segments")}
+                onKeyDown={handleTabKeyDown}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold ${
                   activeTab === "segments"
                     ? "bg-slate-900 text-white"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <Code2 className="h-3.5 w-3.5" />
+                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Raw Segments ({doc.segmentCount})
               </button>
             </div>
@@ -388,7 +440,12 @@ export function Edi835ViewerClient() {
           </div>
 
           {activeTab === "claims" ? (
-            <div className="space-y-4">
+            <div
+              id="edi835-panel-claims"
+              role="tabpanel"
+              aria-labelledby="edi835-tab-claims"
+              className="space-y-4"
+            >
               {doc.claims.map((claim, idx) => {
                 const isDenied = claim.statusCode === "4" || claim.paidAmount === 0;
                 return (
@@ -476,79 +533,120 @@ export function Edi835ViewerClient() {
                       </div>
                     )}
 
+                    {/* Claim-level CAS adjustments (e.g. inpatient DRG or claim-level contractual/denial CAS) */}
+                    {claim.claimAdjustments.length > 0 && (
+                      <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 text-xs">
+                        <span className="block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
+                          Claim-Level Adjustments (CAS)
+                        </span>
+                        <div className="mt-2 space-y-1.5">
+                          {claim.claimAdjustments.map((adj, aIdx) => (
+                            <div
+                              key={`claim-cas-${aIdx}`}
+                              className="flex flex-wrap items-baseline gap-1.5 text-xs"
+                            >
+                              <span
+                                className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
+                                  adj.groupCode === "PR"
+                                    ? "bg-amber-100 text-amber-950"
+                                    : adj.reasonCode === "45" || adj.reasonCode === "253"
+                                    ? "bg-slate-200 text-slate-900"
+                                    : "bg-rose-100 text-rose-900"
+                                }`}
+                              >
+                                {adj.groupCode}-{adj.reasonCode}
+                              </span>
+                              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                                {fmtUsd(adj.amount)}
+                              </span>
+                              <span className="text-slate-700">— {adj.reasonTitle}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Service Lines Table */}
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[760px] text-left text-xs">
-                        <thead className="border-b border-slate-100 bg-white font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
+                        <thead className="border-b border-slate-100 bg-white font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
                           <tr>
-                            <th className="px-4 py-2.5">DOS</th>
-                            <th className="px-4 py-2.5">CPT / Mod</th>
-                            <th className="px-4 py-2.5 text-right">Billed</th>
-                            <th className="px-4 py-2.5 text-right">Allowed</th>
-                            <th className="px-4 py-2.5 text-right">Paid</th>
-                            <th className="px-4 py-2.5">CARC / RARC Adjustments &amp; Meaning</th>
+                            <th scope="col" className="px-4 py-2.5">DOS</th>
+                            <th scope="col" className="px-4 py-2.5">CPT / Mod</th>
+                            <th scope="col" className="px-4 py-2.5 text-right">Billed</th>
+                            <th scope="col" className="px-4 py-2.5 text-right">Allowed</th>
+                            <th scope="col" className="px-4 py-2.5 text-right">Paid</th>
+                            <th scope="col" className="px-4 py-2.5">CARC / RARC Adjustments &amp; Meaning</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {claim.serviceLines.map((line) => (
-                            <tr key={line.lineNumber} className="align-top">
-                              <td className="px-4 py-3 font-mono text-slate-600 tabular-nums">
-                                {line.serviceDate || claim.statementFrom || "—"}
-                              </td>
-                              <td className="px-4 py-3 font-mono font-bold text-slate-950">
-                                {line.procedureCode}
-                                {line.modifiers.length > 0 && (
-                                  <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                                    {line.modifiers.join(":")}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono text-slate-700 tabular-nums">
-                                {fmtUsd(line.billedAmount)}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono text-slate-700 tabular-nums">
-                                {line.allowedAmount !== null ? fmtUsd(line.allowedAmount) : "—"}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono font-bold text-teal-800 tabular-nums">
-                                {fmtUsd(line.paidAmount)}
-                              </td>
-                              <td className="px-4 py-3 space-y-1.5">
-                                {line.adjustments.map((adj, aIdx) => (
-                                  <div
-                                    key={aIdx}
-                                    className="flex flex-wrap items-baseline gap-1.5 text-xs"
-                                  >
-                                    <span
-                                      className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
-                                        adj.groupCode === "PR"
-                                          ? "bg-amber-100 text-amber-950"
-                                          : adj.reasonCode === "45" || adj.reasonCode === "253"
-                                          ? "bg-slate-100 text-slate-800"
-                                          : "bg-rose-100 text-rose-900"
-                                      }`}
-                                    >
-                                      {adj.groupCode}-{adj.reasonCode}
-                                    </span>
-                                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                                      {fmtUsd(adj.amount)}
-                                    </span>
-                                    <span className="text-slate-600">— {adj.reasonTitle}</span>
-                                  </div>
-                                ))}
-                                {line.remarks.map((rem, rIdx) => (
-                                  <div key={`r-${rIdx}`} className="text-[11px] text-slate-700">
-                                    <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900 ring-1 ring-slate-300">
-                                      RARC {rem.code}
-                                    </span>{" "}
-                                    {rem.title}
-                                  </div>
-                                ))}
-                                {line.adjustments.length === 0 && line.remarks.length === 0 && (
-                                  <span className="text-slate-400">No adjustments</span>
-                                )}
+                          {claim.serviceLines.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-4 text-center text-xs text-slate-600">
+                                Claim-level remittance only — no SVC service lines reported for this claim.
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            claim.serviceLines.map((line) => (
+                              <tr key={line.lineNumber} className="align-top">
+                                <td className="px-4 py-3 font-mono text-slate-600 tabular-nums">
+                                  {line.serviceDate || claim.statementFrom || "—"}
+                                </td>
+                                <td className="px-4 py-3 font-mono font-bold text-slate-950">
+                                  {line.procedureCode}
+                                  {line.modifiers.length > 0 && (
+                                    <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                                      {line.modifiers.join(":")}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono text-slate-700 tabular-nums">
+                                  {fmtUsd(line.billedAmount)}
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono text-slate-700 tabular-nums">
+                                  {line.allowedAmount !== null ? fmtUsd(line.allowedAmount) : "—"}
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono font-bold text-teal-800 tabular-nums">
+                                  {fmtUsd(line.paidAmount)}
+                                </td>
+                                <td className="px-4 py-3 space-y-1.5">
+                                  {line.adjustments.map((adj, aIdx) => (
+                                    <div
+                                      key={aIdx}
+                                      className="flex flex-wrap items-baseline gap-1.5 text-xs"
+                                    >
+                                      <span
+                                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
+                                          adj.groupCode === "PR"
+                                            ? "bg-amber-100 text-amber-950"
+                                            : adj.reasonCode === "45" || adj.reasonCode === "253"
+                                            ? "bg-slate-100 text-slate-800"
+                                            : "bg-rose-100 text-rose-900"
+                                        }`}
+                                      >
+                                        {adj.groupCode}-{adj.reasonCode}
+                                      </span>
+                                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                                        {fmtUsd(adj.amount)}
+                                      </span>
+                                      <span className="text-slate-600">— {adj.reasonTitle}</span>
+                                    </div>
+                                  ))}
+                                  {line.remarks.map((rem, rIdx) => (
+                                    <div key={`r-${rIdx}`} className="text-[11px] text-slate-700">
+                                      <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900 ring-1 ring-slate-300">
+                                        RARC {rem.code}
+                                      </span>{" "}
+                                      {rem.title}
+                                    </div>
+                                  ))}
+                                  {line.adjustments.length === 0 && line.remarks.length === 0 && (
+                                    <span className="text-slate-600">No adjustments</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -574,14 +672,19 @@ export function Edi835ViewerClient() {
               )}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200">
+            <div
+              id="edi835-panel-segments"
+              role="tabpanel"
+              aria-labelledby="edi835-tab-segments"
+              className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200"
+            >
               <div className="max-h-[540px] overflow-auto font-mono leading-relaxed">
                 {(showAllSegments ? doc.segments : doc.segments.slice(0, 500)).map((seg) => (
                   <div
                     key={seg.index}
                     className="flex gap-3 border-b border-slate-800/80 py-1 hover:bg-slate-900"
                   >
-                    <span className="w-8 shrink-0 text-right text-slate-500 tabular-nums">
+                    <span className="w-8 shrink-0 text-right text-slate-400 tabular-nums">
                       {seg.index + 1}
                     </span>
                     <span className="w-10 shrink-0 font-bold text-teal-400">{seg.tag}</span>

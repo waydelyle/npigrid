@@ -20,21 +20,38 @@ import {
   Stethoscope,
   UserRound,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { US_STATES } from "@/data/us-states";
 import { formatNpiReason, validateNpi } from "@/lib/npi-luhn";
+import {
+  buildNpiSearchPayload,
+  EMPTY_NPI_FILTERS,
+  resetHiddenFiltersForMode,
+  type NpiLookupFilters,
+  type NpiSearchMode,
+} from "@/lib/npi-search-filters";
 import type {
   NpiSearchResponse,
   NppesAddress,
   NppesProviderRecord,
 } from "@/lib/nppes-types";
 
-type SearchMode = "npi" | "individual" | "organization" | "specialty";
+const SEARCH_MODES: ReadonlyArray<{
+  id: NpiSearchMode;
+  label: string;
+  full: string;
+  icon: typeof FileCheck2;
+}> = [
+  { id: "npi", label: "10-Digit NPI", full: "10-Digit NPI", icon: FileCheck2 },
+  { id: "individual", label: "Individual", full: "Individual (Type 1)", icon: UserRound },
+  { id: "organization", label: "Organization", full: "Organization (Type 2)", icon: Building2 },
+  { id: "specialty", label: "Specialty", full: "Specialty & Location", icon: Stethoscope },
+];
 
 const QUICK_EXAMPLES: ReadonlyArray<{
   label: string;
   sublabel: string;
-  mode: SearchMode;
+  mode: NpiSearchMode;
   payload: Record<string, string>;
 }> = [
   {
@@ -104,7 +121,7 @@ const CARD_ACTION =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-3 text-xs font-semibold whitespace-nowrap text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-800";
 
 const FIELD_LABEL =
-  "block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500";
+  "block font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600";
 
 function formatVerifiedStamp(iso: string): string {
   const d = new Date(iso);
@@ -145,12 +162,12 @@ function AddressBlock({
         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-xs text-slate-600">
           {address.telephone && (
             <span>
-              <span className="text-slate-400">TEL</span> {address.telephone}
+              <span className="font-semibold text-slate-600">TEL</span> {address.telephone}
             </span>
           )}
           {address.fax && (
             <span>
-              <span className="text-slate-400">FAX</span> {address.fax}
+              <span className="font-semibold text-slate-600">FAX</span> {address.fax}
             </span>
           )}
         </div>
@@ -242,7 +259,7 @@ function ProviderCredentialingCard({
           <button
             type="button"
             onClick={() => onPrintSingle(record.number)}
-            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3.5 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-500"
+            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-800"
           >
             <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Print Verification
@@ -358,7 +375,7 @@ function ProviderCredentialingCard({
             )}
             {record.authorizedOfficial.telephone && (
               <span className="font-mono text-xs text-slate-600">
-                <span className="text-slate-400">TEL</span>{" "}
+                <span className="font-semibold text-slate-600">TEL</span>{" "}
                 {record.authorizedOfficial.telephone}
               </span>
             )}
@@ -375,7 +392,7 @@ function ProviderCredentialingCard({
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-xs">
-              <thead className="border-y border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
+              <thead className="border-y border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
                 <tr>
                   <th scope="col" className="py-1.5 pr-3 pl-5 sm:pl-6">Role</th>
                   <th scope="col" className="px-3 py-1.5">NUCC Code</th>
@@ -401,6 +418,7 @@ function ProviderCredentialingCard({
                     <td className="px-3 py-0 font-mono text-[13px] font-semibold text-teal-800">
                       <Link
                         href={`/taxonomy-codes?q=${encodeURIComponent(tax.code)}`}
+                        prefetch={false}
                         className="inline-flex min-h-11 items-center underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700 print:min-h-8"
                       >
                         {tax.code}
@@ -555,12 +573,12 @@ const CARD_ANATOMY: ReadonlyArray<{ field: string; detail: string }> = [
 function AwaitingLookupCard() {
   return (
     <div className="hidden overflow-hidden rounded-xl border border-dashed border-slate-300 bg-white/70 lg:block">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-dashed border-slate-300 px-6 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-slate-500">
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-dashed border-slate-300 px-6 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-slate-600">
         <span className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          <ShieldCheck className="h-4 w-4 text-slate-500" aria-hidden="true" />
           Credentialing &amp; Billing Card
         </span>
-        <span className="text-slate-400">Awaiting lookup</span>
+        <span className="text-slate-600">Awaiting lookup</span>
       </div>
       <div className="px-6 py-5">
         <p className="text-lg font-extrabold tracking-tight text-slate-900">
@@ -583,31 +601,64 @@ function AwaitingLookupCard() {
   );
 }
 
+function NpiQuerySync({
+  onParams,
+}: {
+  onParams: (npi: string, taxonomy: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const npi = searchParams.get("npi")?.trim() ?? "";
+  const taxonomy = searchParams.get("taxonomy")?.trim() ?? "";
+  const lastAppliedKey = useRef<string>("");
+
+  useEffect(() => {
+    const key = `${npi}|${taxonomy}`;
+    if ((npi || taxonomy) && key !== lastAppliedKey.current) {
+      lastAppliedKey.current = key;
+      queueMicrotask(() => {
+        onParams(npi, taxonomy);
+      });
+    }
+  }, [npi, taxonomy, onParams]);
+
+  return null;
+}
+
 export function NpiLookupClient() {
   useWebMcpTools(npiGridWebMcpTools);
-  const searchParams = useSearchParams();
-  const initialNpi = searchParams.get("npi")?.trim() ?? "";
-  const initialTax = searchParams.get("taxonomy")?.trim() ?? "";
-  const hasInitialNpi = /^\d{10}$/.test(initialNpi);
-  const [mode, setMode] = useState<SearchMode>(() =>
-    hasInitialNpi ? "npi" : initialTax ? "specialty" : "npi"
-  );
-  const [npiNumber, setNpiNumber] = useState(() => (hasInitialNpi ? initialNpi : ""));
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [orgName, setOrgName] = useState("");
-  const [taxonomyDesc, setTaxonomyDesc] = useState(() => (!hasInitialNpi ? initialTax : ""));
-  const [city, setCity] = useState("");
-  const [stateCode, setStateCode] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [enumType, setEnumType] = useState<"" | "NPI-1" | "NPI-2">("");
+  const [mode, setMode] = useState<NpiSearchMode>("npi");
+  const [filters, setFilters] = useState<NpiLookupFilters>(EMPTY_NPI_FILTERS);
+  const {
+    npiNumber,
+    firstName,
+    lastName,
+    orgName,
+    taxonomyDesc,
+    city,
+    stateCode,
+    postalCode,
+    enumType,
+  } = filters;
+
+  const updateFilter = <K extends keyof NpiLookupFilters>(
+    key: K,
+    value: NpiLookupFilters[K]
+  ) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [response, setResponse] = useState<NpiSearchResponse | null>(null);
   const [printNpi, setPrintNpi] = useState<string | null>(null);
-  const initializedFromUrl = useRef(false);
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const printTimerRef = useRef<number | null>(null);
+  const tabRefs = useRef<Record<NpiSearchMode, HTMLButtonElement | null>>({
+    npi: null,
+    individual: null,
+    organization: null,
+    specialty: null,
+  });
 
   const liveLuhn = useMemo(() => {
     if (!npiNumber.trim()) return null;
@@ -642,75 +693,94 @@ export function NpiLookupClient() {
     }
   }, []);
 
-  // Trigger live lookup once if URL includes ?npi=... or ?taxonomy=...
-  useEffect(() => {
-    if (initializedFromUrl.current) return;
-    if (hasInitialNpi) {
-      initializedFromUrl.current = true;
-      queueMicrotask(() => {
-        void executeSearch({ number: initialNpi, limit: 10 });
-      });
-    } else if (initialTax) {
-      initializedFromUrl.current = true;
-      queueMicrotask(() => {
-        void executeSearch({ taxonomy_description: initialTax, limit: 15 });
-      });
+  const handleUrlParams = useCallback(
+    (npi: string, taxonomy: string) => {
+      if (/^\d{10}$/.test(npi)) {
+        setMode("npi");
+        setFilters({ ...EMPTY_NPI_FILTERS, npiNumber: npi });
+        void executeSearch({ number: npi, limit: 10 });
+      } else if (taxonomy) {
+        setMode("specialty");
+        setFilters({ ...EMPTY_NPI_FILTERS, taxonomyDesc: taxonomy });
+        void executeSearch({ taxonomy_description: taxonomy, limit: 15 });
+      }
+    },
+    [executeSearch]
+  );
+
+  const handleModeChange = (nextMode: NpiSearchMode) => {
+    setMode(nextMode);
+    setFilters((prev) => resetHiddenFiltersForMode(nextMode, prev));
+    setError(null);
+  };
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % SEARCH_MODES.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + SEARCH_MODES.length) % SEARCH_MODES.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = SEARCH_MODES.length - 1;
     }
-  }, [hasInitialNpi, initialNpi, initialTax, executeSearch]);
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextMode = SEARCH_MODES[nextIndex].id;
+    handleModeChange(nextMode);
+    tabRefs.current[nextMode]?.focus();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const payload: Record<string, unknown> = { limit: 15 };
-
-    if (mode === "npi") {
-      const cleaned = npiNumber.replace(/[\s-]+/g, "");
-      if (!/^\d{10}$/.test(cleaned)) {
-        setError("Enter a valid 10-digit NPI number.");
-        return;
-      }
-      payload.number = cleaned;
-    } else if (mode === "individual") {
-      payload.enumeration_type = "NPI-1";
-      if (firstName.trim()) payload.first_name = firstName.trim();
-      if (lastName.trim()) payload.last_name = lastName.trim();
-      if (taxonomyDesc.trim()) payload.taxonomy_description = taxonomyDesc.trim();
-      if (city.trim()) payload.city = city.trim();
-      if (stateCode) payload.state = stateCode;
-      if (postalCode.trim()) payload.postal_code = postalCode.trim();
-    } else if (mode === "organization") {
-      payload.enumeration_type = "NPI-2";
-      if (orgName.trim()) payload.organization_name = orgName.trim();
-      if (taxonomyDesc.trim()) payload.taxonomy_description = taxonomyDesc.trim();
-      if (city.trim()) payload.city = city.trim();
-      if (stateCode) payload.state = stateCode;
-      if (postalCode.trim()) payload.postal_code = postalCode.trim();
-    } else {
-      if (enumType) payload.enumeration_type = enumType;
-      if (taxonomyDesc.trim()) payload.taxonomy_description = taxonomyDesc.trim();
-      if (city.trim()) payload.city = city.trim();
-      if (stateCode) payload.state = stateCode;
-      if (postalCode.trim()) payload.postal_code = postalCode.trim();
+    const result = buildNpiSearchPayload(mode, filters);
+    if ("error" in result) {
+      setError(result.error);
+      return;
     }
-
-    void executeSearch(payload);
+    void executeSearch(result.payload);
   };
 
   const handleQuickExample = (example: (typeof QUICK_EXAMPLES)[number]) => {
     setMode(example.mode);
-    setNpiNumber(example.payload.number ?? "");
-    setOrgName(example.payload.organization_name ?? "");
-    setStateCode(example.payload.state ?? "");
-    setFirstName("");
-    setLastName("");
-    setCity("");
-    setPostalCode("");
-    setTaxonomyDesc("");
+    setFilters({
+      ...EMPTY_NPI_FILTERS,
+      npiNumber: example.payload.number ?? "",
+      orgName: example.payload.organization_name ?? "",
+      stateCode: example.payload.state ?? "",
+    });
     void executeSearch({ ...example.payload, limit: 10 });
   };
 
+  useEffect(() => {
+    const clearPrintSelection = () => setPrintNpi(null);
+    window.addEventListener("afterprint", clearPrintSelection);
+    const mql =
+      typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) clearPrintSelection();
+    };
+    mql?.addEventListener?.("change", handleMediaChange);
+    return () => {
+      window.removeEventListener("afterprint", clearPrintSelection);
+      mql?.removeEventListener?.("change", handleMediaChange);
+      if (printTimerRef.current !== null) {
+        window.clearTimeout(printTimerRef.current);
+      }
+    };
+  }, []);
+
   const handlePrintSingle = (npi: string) => {
     setPrintNpi(npi);
-    setTimeout(() => {
+    if (printTimerRef.current !== null) {
+      window.clearTimeout(printTimerRef.current);
+    }
+    printTimerRef.current = window.setTimeout(() => {
+      printTimerRef.current = null;
       window.print();
     }, 60);
   };
@@ -739,7 +809,7 @@ export function NpiLookupClient() {
     <select
       id={id}
       value={stateCode}
-      onChange={(e) => setStateCode(e.target.value)}
+      onChange={(e) => updateFilter("stateCode", e.target.value)}
       className={`${INPUT} bg-white`}
     >
       <option value="">All States</option>
@@ -768,6 +838,9 @@ export function NpiLookupClient() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[376px_minmax(0,1fr)] lg:items-start lg:gap-6 print:block">
+      <Suspense fallback={null}>
+        <NpiQuerySync onParams={handleUrlParams} />
+      </Suspense>
       {/* Lookup Console */}
       <div className="no-print overflow-hidden rounded-xl border border-slate-300 bg-white shadow-xs lg:sticky lg:top-[84px]">
         <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-slate-700 sm:px-5">
@@ -785,28 +858,25 @@ export function NpiLookupClient() {
             role="tablist"
             aria-label="NPI Lookup search mode"
           >
-            {(
-              [
-                { id: "npi", label: "10-Digit NPI", full: "10-Digit NPI", icon: FileCheck2 },
-                { id: "individual", label: "Individual", full: "Individual (Type 1)", icon: UserRound },
-                { id: "organization", label: "Organization", full: "Organization (Type 2)", icon: Building2 },
-                { id: "specialty", label: "Specialty", full: "Specialty & Location", icon: Stethoscope },
-              ] as const
-            ).map((tab) => {
+            {SEARCH_MODES.map((tab, idx) => {
               const Icon = tab.icon;
               const active = mode === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
+                  id={`npi-tab-${tab.id}`}
                   type="button"
                   role="tab"
+                  tabIndex={active ? 0 : -1}
                   aria-selected={active}
+                  aria-controls={`npi-tabpanel-${tab.id}`}
                   aria-label={tab.full}
                   title={tab.full}
-                  onClick={() => {
-                    setMode(tab.id);
-                    setError(null);
-                  }}
+                  onClick={() => handleModeChange(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-semibold transition-colors ${
                     active
                       ? "bg-white text-slate-950 shadow-xs ring-1 ring-slate-300"
@@ -814,7 +884,7 @@ export function NpiLookupClient() {
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${active ? "text-teal-700" : "text-slate-400"}`}
+                    className={`h-4 w-4 shrink-0 ${active ? "text-teal-700" : "text-slate-500"}`}
                     aria-hidden="true"
                   />
                   {tab.label}
@@ -823,7 +893,13 @@ export function NpiLookupClient() {
             })}
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+          <form
+            id={`npi-tabpanel-${mode}`}
+            role="tabpanel"
+            aria-labelledby={`npi-tab-${mode}`}
+            onSubmit={handleSubmit}
+            className="mt-4 space-y-3.5"
+          >
             {mode === "npi" && (
               <div>
                 <label htmlFor="npi-number-input" className={LABEL}>
@@ -837,7 +913,7 @@ export function NpiLookupClient() {
                     autoComplete="off"
                     placeholder="e.g. 1881018208"
                     value={npiNumber}
-                    onChange={(e) => setNpiNumber(e.target.value)}
+                    onChange={(e) => updateFilter("npiNumber", e.target.value)}
                     className="min-h-12 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-lg font-semibold tracking-[0.06em] text-slate-950 tabular-nums placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
                   />
                   {submitButton("Lookup Live NPPES")}
@@ -866,7 +942,7 @@ export function NpiLookupClient() {
                     {liveLuhn.suggestedNpi && (
                       <button
                         type="button"
-                        onClick={() => setNpiNumber(liveLuhn.suggestedNpi!)}
+                        onClick={() => updateFilter("npiNumber", liveLuhn.suggestedNpi!)}
                         className="inline-flex min-h-11 items-center rounded-md bg-white px-3 font-mono text-xs font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
                       >
                         Use {liveLuhn.suggestedNpi}
@@ -888,7 +964,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Omar"
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => updateFilter("firstName", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -901,7 +977,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Smith"
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => updateFilter("lastName", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -914,7 +990,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Internal Medicine"
                     value={taxonomyDesc}
-                    onChange={(e) => setTaxonomyDesc(e.target.value)}
+                    onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -927,7 +1003,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Rochester"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => updateFilter("city", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -947,7 +1023,7 @@ export function NpiLookupClient() {
                     inputMode="numeric"
                     placeholder="e.g. 55905"
                     value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
+                    onChange={(e) => updateFilter("postalCode", e.target.value)}
                     className={`${INPUT} font-mono`}
                   />
                 </div>
@@ -965,7 +1041,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Mayo Clinic or Cleveland Clinic"
                     value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
+                    onChange={(e) => updateFilter("orgName", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -978,7 +1054,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Rochester"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => updateFilter("city", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -1002,7 +1078,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Cardiovascular Disease, Hospital"
                     value={taxonomyDesc}
-                    onChange={(e) => setTaxonomyDesc(e.target.value)}
+                    onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -1015,7 +1091,7 @@ export function NpiLookupClient() {
                     type="text"
                     placeholder="e.g. Boston"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => updateFilter("city", e.target.value)}
                     className={INPUT}
                   />
                 </div>
@@ -1033,7 +1109,7 @@ export function NpiLookupClient() {
                     id="spec-type"
                     value={enumType}
                     onChange={(e) =>
-                      setEnumType(e.target.value as "" | "NPI-1" | "NPI-2")
+                      updateFilter("enumType", e.target.value as "" | "NPI-1" | "NPI-2")
                     }
                     className={`${INPUT} bg-white`}
                   >
@@ -1118,7 +1194,7 @@ export function NpiLookupClient() {
                   {response.resultCount === 1 ? "provider record" : "provider records"}{" "}
                   returned
                 </span>
-                <span className="hidden text-slate-300 sm:inline">/</span>
+                <span className="hidden text-slate-500 sm:inline" aria-hidden="true">/</span>
                 <span>{response.source}</span>
                 {response.cached && (
                   <span className="rounded border border-slate-300 bg-white px-1.5 py-px text-[10px] font-semibold text-slate-600">
@@ -1126,7 +1202,7 @@ export function NpiLookupClient() {
                   </span>
                 )}
               </div>
-              <span className="text-slate-500">
+              <span className="text-slate-600">
                 Queried {formatVerifiedStamp(response.fetchedAt)}
               </span>
             </div>
@@ -1141,6 +1217,7 @@ export function NpiLookupClient() {
                   check digit in our{" "}
                   <Link
                     href="/npi-luhn-validator"
+                    prefetch={false}
                     className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700"
                   >
                     Bulk NPI Validator

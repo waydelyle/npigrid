@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -93,15 +92,7 @@ export default function HomePage() {
         </section>
 
         {/* Interactive Live NPI Lookup */}
-        <Suspense
-          fallback={
-            <div className="rounded-xl border border-slate-300 bg-white p-8 font-mono text-xs text-slate-500">
-              Loading live CMS NPPES NPI lookup console…
-            </div>
-          }
-        >
-          <NpiLookupClient />
-        </Suspense>
+        <NpiLookupClient />
 
         {/* Clearinghouse Suite Grid */}
         <section className="no-print mt-14">
@@ -114,6 +105,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/methodology"
+              prefetch={false}
               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-teal-800 hover:text-teal-950"
             >
               Read technical methodology
@@ -128,6 +120,7 @@ export default function HomePage() {
                 <Link
                   key={tool.href}
                   href={tool.href}
+                  prefetch={false}
                   className={`group flex flex-col justify-between rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs transition-colors hover:border-teal-600 ${
                     index < 2 ? "lg:col-span-3" : "lg:col-span-2"
                   } ${index === 4 ? "md:col-span-2" : ""}`}
@@ -228,6 +221,7 @@ export default function HomePage() {
                   Need to scrub a full credentialing roster? Use the{" "}
                   <Link
                     href="/npi-luhn-validator"
+                    prefetch={false}
                     className="tap-inline font-semibold text-teal-800 underline decoration-teal-700/40 underline-offset-2 hover:decoration-teal-700"
                   >
                     Bulk NPI Validator

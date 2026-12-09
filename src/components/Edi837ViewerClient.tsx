@@ -41,6 +41,23 @@ export function Edi837ViewerClient() {
   const [showAllSegments, setShowAllSegments] = useState(false);
   const deferredEdi = useDeferredValue(rawEdi);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const claimsTabRef = useRef<HTMLButtonElement | null>(null);
+  const segmentsTabRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    let nextTab: "claims" | "segments" | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === "ArrowUp") {
+      nextTab = activeTab === "claims" ? "segments" : "claims";
+    } else if (e.key === "Home") {
+      nextTab = "claims";
+    } else if (e.key === "End") {
+      nextTab = "segments";
+    }
+    if (!nextTab) return;
+    e.preventDefault();
+    setActiveTab(nextTab);
+    (nextTab === "claims" ? claimsTabRef : segmentsTabRef).current?.focus();
+  };
 
   const { doc, parseError } = useMemo<{
     doc: Edi837Document | null;
@@ -70,6 +87,7 @@ export function Edi837ViewerClient() {
       const content = typeof reader.result === "string" ? reader.result : "";
       setRawEdi(content);
       setFileName(file.name);
+      setShowAllSegments(false);
     };
     reader.onerror = () => {
       setFileError("Unable to read file locally in browser.");
@@ -112,10 +130,11 @@ export function Edi837ViewerClient() {
                 setRawEdi(SAMPLE_EDI_837P);
                 setFileName("synthetic-sample-005010X222A1.837");
                 setFileError(null);
+                setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
-              <Sparkles className="h-3.5 w-3.5 text-teal-700" />
+              <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               Synthetic 837P Sample
             </button>
             <button
@@ -124,10 +143,11 @@ export function Edi837ViewerClient() {
                 setRawEdi("");
                 setFileName("none");
                 setFileError(null);
+                setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
             </button>
           </div>
@@ -171,6 +191,8 @@ export function Edi837ViewerClient() {
             onChange={(e) => {
               setRawEdi(e.target.value);
               setFileName("pasted-x12-837.edi");
+              setFileError(null);
+              setShowAllSegments(false);
             }}
             placeholder="Drop an .837 / .edi claim batch file here or paste raw X12 837P / 837I segments..."
             className="w-full rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
@@ -222,7 +244,7 @@ export function Edi837ViewerClient() {
               </span>
               <p className="mt-1 font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
                 {doc.totals.claimCount}{" "}
-                <span className="text-base font-semibold text-slate-400">
+                <span className="text-base font-semibold text-slate-600">
                   / {doc.totals.serviceLineCount}
                 </span>
               </p>
@@ -259,33 +281,43 @@ export function Edi837ViewerClient() {
 
           {/* View Tabs & Export Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-2" role="tablist">
+            <div className="flex gap-2" role="tablist" aria-label="EDI 837 view mode">
               <button
+                ref={claimsTabRef}
+                id="edi837-tab-claims"
                 type="button"
                 role="tab"
+                tabIndex={activeTab === "claims" ? 0 : -1}
                 aria-selected={activeTab === "claims"}
+                aria-controls="edi837-panel-claims"
                 onClick={() => setActiveTab("claims")}
+                onKeyDown={handleTabKeyDown}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold ${
                   activeTab === "claims"
                     ? "bg-slate-900 text-white"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <FileText className="h-3.5 w-3.5" />
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 Claims, SV1/SV2 &amp; ICD-10 ({doc.claims.length})
               </button>
               <button
+                ref={segmentsTabRef}
+                id="edi837-tab-segments"
                 type="button"
                 role="tab"
+                tabIndex={activeTab === "segments" ? 0 : -1}
                 aria-selected={activeTab === "segments"}
+                aria-controls="edi837-panel-segments"
                 onClick={() => setActiveTab("segments")}
+                onKeyDown={handleTabKeyDown}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-bold ${
                   activeTab === "segments"
                     ? "bg-slate-900 text-white"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <Code2 className="h-3.5 w-3.5" />
+                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Raw Segments ({doc.segmentCount})
               </button>
             </div>
@@ -318,7 +350,12 @@ export function Edi837ViewerClient() {
           </div>
 
           {activeTab === "claims" ? (
-            <div className="space-y-4">
+            <div
+              id="edi837-panel-claims"
+              role="tabpanel"
+              aria-labelledby="edi837-tab-claims"
+              className="space-y-4"
+            >
               {doc.claims.map((claim, idx) => (
                 <article
                   key={`${claim.claimId}-${idx}`}
@@ -355,15 +392,34 @@ export function Edi837ViewerClient() {
                           {claim.billingProviderNpi ? (
                             <>
                               <Link
-                                href={`/?npi=${claim.billingProviderNpi}`}
+                                href={`/?npi=${encodeURIComponent(claim.billingProviderNpi)}`}
+                                prefetch={false}
                                 className="tap-inline font-mono font-bold text-teal-800 hover:underline"
                               >
                                 {claim.billingProviderNpi}
                               </Link>
                               {claim.billingProviderNpiValid ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                                <span
+                                  className="inline-flex items-center"
+                                  title="Valid Luhn 80840 check digit"
+                                >
+                                  <CheckCircle2
+                                    className="h-3.5 w-3.5 text-emerald-700"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="sr-only">Valid Luhn 80840 check digit</span>
+                                </span>
                               ) : (
-                                <XCircle className="h-3.5 w-3.5 text-rose-600" />
+                                <span
+                                  className="inline-flex items-center"
+                                  title="Invalid Luhn 80840 check digit"
+                                >
+                                  <XCircle
+                                    className="h-3.5 w-3.5 text-rose-700"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="sr-only">Invalid Luhn 80840 check digit</span>
+                                </span>
                               )}
                             </>
                           ) : (
@@ -375,15 +431,34 @@ export function Edi837ViewerClient() {
                           {claim.renderingProviderNpi ? (
                             <>
                               <Link
-                                href={`/?npi=${claim.renderingProviderNpi}`}
+                                href={`/?npi=${encodeURIComponent(claim.renderingProviderNpi)}`}
+                                prefetch={false}
                                 className="tap-inline font-mono font-bold text-teal-800 hover:underline"
                               >
                                 {claim.renderingProviderNpi}
                               </Link>
                               {claim.renderingProviderNpiValid ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                                <span
+                                  className="inline-flex items-center"
+                                  title="Valid Luhn 80840 check digit"
+                                >
+                                  <CheckCircle2
+                                    className="h-3.5 w-3.5 text-emerald-700"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="sr-only">Valid Luhn 80840 check digit</span>
+                                </span>
                               ) : (
-                                <XCircle className="h-3.5 w-3.5 text-rose-600" />
+                                <span
+                                  className="inline-flex items-center"
+                                  title="Invalid Luhn 80840 check digit"
+                                >
+                                  <XCircle
+                                    className="h-3.5 w-3.5 text-rose-700"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="sr-only">Invalid Luhn 80840 check digit</span>
+                                </span>
                               )}
                             </>
                           ) : (
@@ -394,7 +469,8 @@ export function Edi837ViewerClient() {
                           <span>
                             Taxonomy:{" "}
                             <Link
-                              href={`/taxonomy-codes?q=${claim.billingProviderTaxonomy}`}
+                              href={`/taxonomy-codes?q=${encodeURIComponent(claim.billingProviderTaxonomy)}`}
+                              prefetch={false}
                               className="tap-inline font-mono font-semibold text-slate-800 hover:underline"
                             >
                               {claim.billingProviderTaxonomy}
@@ -437,15 +513,15 @@ export function Edi837ViewerClient() {
                   {/* Service Lines Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[700px] text-left text-xs">
-                      <thead className="border-b border-slate-100 bg-slate-50/50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
+                      <thead className="border-b border-slate-100 bg-slate-50/50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
                         <tr>
-                          <th className="px-4 py-2.5">Line</th>
-                          <th className="px-4 py-2.5">Service Date</th>
-                          <th className="px-4 py-2.5">CPT / HCPCS &amp; Mod</th>
-                          <th className="px-4 py-2.5">POS / Rev</th>
-                          <th className="px-4 py-2.5 text-right">Units</th>
-                          <th className="px-4 py-2.5 text-right">Charge</th>
-                          <th className="px-4 py-2.5">Resolved ICD-10 Pointers</th>
+                          <th scope="col" className="px-4 py-2.5">Line</th>
+                          <th scope="col" className="px-4 py-2.5">Service Date</th>
+                          <th scope="col" className="px-4 py-2.5">CPT / HCPCS &amp; Mod</th>
+                          <th scope="col" className="px-4 py-2.5">POS / Rev</th>
+                          <th scope="col" className="px-4 py-2.5 text-right">Units</th>
+                          <th scope="col" className="px-4 py-2.5 text-right">Charge</th>
+                          <th scope="col" className="px-4 py-2.5">Resolved ICD-10 Pointers</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -492,7 +568,7 @@ export function Edi837ViewerClient() {
                                   ))}
                                 </div>
                               ) : (
-                                <span className="text-slate-400">—</span>
+                                <span className="text-slate-600">—</span>
                               )}
                             </td>
                           </tr>
@@ -504,14 +580,19 @@ export function Edi837ViewerClient() {
               ))}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200">
+            <div
+              id="edi837-panel-segments"
+              role="tabpanel"
+              aria-labelledby="edi837-tab-segments"
+              className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 p-4 text-xs text-slate-200"
+            >
               <div className="max-h-[540px] overflow-auto font-mono leading-relaxed">
                 {(showAllSegments ? doc.segments : doc.segments.slice(0, 500)).map((seg) => (
                   <div
                     key={seg.index}
                     className="flex gap-3 border-b border-slate-800/80 py-1 hover:bg-slate-900"
                   >
-                    <span className="w-8 shrink-0 text-right text-slate-500 tabular-nums">
+                    <span className="w-8 shrink-0 text-right text-slate-400 tabular-nums">
                       {seg.index + 1}
                     </span>
                     <span className="w-10 shrink-0 font-bold text-teal-400">{seg.tag}</span>

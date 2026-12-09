@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
           Privacy Policy &amp; Zero-PHI Local Processing Guarantee
         </h1>
-        <p className="mt-2 font-mono text-xs text-slate-500">
+        <p className="mt-2 font-mono text-xs text-slate-600">
           Effective Date: December 3, 2026 · Contact: hello@npigrid.com
         </p>
 

@@ -159,6 +159,58 @@ describe("X12 835 ERA Parser", () => {
     expect(csv).toContain("2026-11-18,TRACE1,PAYER ALPHA");
     expect(csv).toContain("2026-11-19,TRACE2,PAYER BETA");
   });
+
+  it("preserves claim-level CAS adjustments in both CSV exports and flags out-of-balance BPR totals", () => {
+    const claimCasOutOfBalance = [
+      "ISA*00*          *00*          *ZZ*PAYER          *ZZ*CLINIC         *261115*0930*^*00501*000000003*0*T*:~",
+      "GS*HP*PAYER*CLINIC*20261115*0930*3*X*005010X221A1~",
+      "ST*835*0001*005010X221A1~",
+      "BPR*I*999.00*C*ACH************20261120~",
+      "TRN*1*TRACE-DRG*1999999999~",
+      "N1*PR*DRG PAYER~",
+      "N1*PE*HOSPITAL ONE*XX*1881018208~",
+      "CLP*INPAT001*1*1000.00*800.00*0.00*CI*ICN-DRG~",
+      "CAS*CO*45*200.00~",
+      "SE*8*0001~",
+      "GE*1*3~",
+      "IEA*1*000000003~",
+    ].join("\n");
+
+    const doc = parseEdi835(claimCasOutOfBalance);
+    expect(doc.totals.balancesWithBpr).toBe(false);
+    expect(doc.totals.reconciledNetPayment).toBe(800);
+    expect(doc.totals.totalContractualAdjustments).toBe(200);
+    expect(doc.claims[0].claimAdjustments).toHaveLength(1);
+    expect(doc.claims[0].claimAdjustments[0].reasonCode).toBe("45");
+    expect(export835ClaimsCsv(doc)).toContain("CO-45 ($200.00)");
+    expect(export835ServiceLinesCsv(doc)).toContain("CO-45: 200.00");
+
+    // Mixed claim with BOTH claim-level CAS and SVC service lines
+    const mixed835 = [
+      "ISA*00*          *00*          *ZZ*PAYER          *ZZ*CLINIC         *261115*0930*^*00501*000000004*0*T*:~",
+      "GS*HP*PAYER*CLINIC*20261115*0930*4*X*005010X221A1~",
+      "ST*835*0001*005010X221A1~",
+      "BPR*I*700.00*C*ACH************20261120~",
+      "TRN*1*TRACE-MIX*1999999999~",
+      "N1*PR*MIXED PAYER~",
+      "N1*PE*HOSPITAL ONE*XX*1881018208~",
+      "CLP*MIX001*1*1000.00*700.00*0.00*CI*ICN-MIX~",
+      "CAS*CO*45*200.00~",
+      "SVC*HC:99223*1000.00*700.00**1~",
+      "CAS*CO*253*100.00~",
+      "SE*10*0001~",
+      "GE*1*4~",
+      "IEA*1*000000004~",
+    ].join("\n");
+
+    const mixedDoc = parseEdi835(mixed835);
+    expect(mixedDoc.totals.balancesWithBpr).toBe(true);
+    const serviceCsv = export835ServiceLinesCsv(mixedDoc);
+    expect(serviceCsv).toContain("CLAIM-LEVEL");
+    expect(serviceCsv).toContain("CO-45: 200.00");
+    expect(serviceCsv).toContain("99223");
+    expect(serviceCsv).toContain("CO-253: 100.00");
+  });
 });
 
 describe("X12 837P & 837I Claim Parser", () => {

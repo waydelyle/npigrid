@@ -142,6 +142,20 @@ describe("API Security Guards (403 / 415 / 429 / SSRF / Streaming Cap)", () => {
     expect(url.pathname).toBe("/api/");
     expect(url.searchParams.get("version")).toBe("2.1");
     expect(url.searchParams.get("state")).toBe("MN");
+
+    // Empty-string limit/skip query parameters fall back to defaults instead of coercing to 0
+    const withEmptyLimit = npiSearchSchema.parse({
+      number: "1881018208",
+      limit: "",
+      skip: " ",
+    });
+    expect(withEmptyLimit.limit).toBe(15);
+    expect(withEmptyLimit.skip).toBe(0);
+
+    // Explicit out-of-range limit still fails validation
+    expect(
+      npiSearchSchema.safeParse({ number: "1881018208", limit: "0" }).success
+    ).toBe(false);
   });
 });
 

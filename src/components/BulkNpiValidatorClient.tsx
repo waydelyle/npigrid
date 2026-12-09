@@ -160,7 +160,7 @@ export function BulkNpiValidatorClient() {
         {/* Summary KPI Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-500">
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
               Parsed
             </span>
             <p className="mt-1 font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -215,6 +215,7 @@ export function BulkNpiValidatorClient() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={`inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
                   filter === tab.id
@@ -269,11 +270,11 @@ export function BulkNpiValidatorClient() {
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
               <tr>
-                <th className="px-4 py-3">#</th>
-                <th className="px-4 py-3">Input / Normalized</th>
-                <th className="px-4 py-3">Luhn 80840 Status</th>
-                <th className="px-4 py-3">Detail &amp; Typo Fix</th>
-                <th className="px-4 py-3 text-right">Live NPPES</th>
+                <th scope="col" className="px-4 py-3">#</th>
+                <th scope="col" className="px-4 py-3">Input / Normalized</th>
+                <th scope="col" className="px-4 py-3">Luhn 80840 Status</th>
+                <th scope="col" className="px-4 py-3">Detail &amp; Typo Fix</th>
+                <th scope="col" className="px-4 py-3 text-right">Live NPPES</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -323,14 +324,15 @@ export function BulkNpiValidatorClient() {
                     <td className="px-4 py-3 text-right">
                       {entry.isValid ? (
                         <Link
-                          href={`/?npi=${entry.cleaned}`}
+                          href={`/?npi=${encodeURIComponent(entry.cleaned)}`}
+                          prefetch={false}
                           className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
                         >
                           Verify Live
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </Link>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-600">—</span>
                       )}
                     </td>
                   </tr>

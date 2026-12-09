@@ -3,6 +3,11 @@ import { US_STATE_CODES } from "@/data/us-states";
 
 const SAFE_TEXT_REGEX = /^[A-Za-z0-9\s.,'&/\-*]+$/;
 
+const emptyToUndefined = (val: unknown) =>
+  val === null || (typeof val === "string" && val.trim() === "")
+    ? undefined
+    : val;
+
 const optionalSafeText = (maxLen = 80) =>
   z
     .string()
@@ -52,8 +57,14 @@ export const npiSearchSchema = z
       })
       .transform((v) => (v === "" ? undefined : v))
       .optional(),
-    limit: z.coerce.number().int().min(1).max(25).default(15),
-    skip: z.coerce.number().int().min(0).max(200).default(0),
+    limit: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(25).default(15)
+    ),
+    skip: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(200).default(0)
+    ),
   })
   .refine(
     (data) =>

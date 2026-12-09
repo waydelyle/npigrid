@@ -10,6 +10,7 @@ import {
   type AdjustmentGroupCode,
   type CodeCategory,
 } from "@/data/carc-rarc-codes";
+import { filterCarcRarcCodes } from "@/lib/carc-rarc-search";
 
 const CATEGORIES: readonly CodeCategory[] = Array.from(
   new Set(CARC_RARC_CODES.map((c) => c.category))
@@ -22,22 +23,16 @@ export function CarcRarcDirectoryClient() {
   const [groupFilter, setGroupFilter] = useState<"" | AdjustmentGroupCode>("");
   const [categoryFilter, setCategoryFilter] = useState<"" | CodeCategory>("");
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase().replace(/^(co|pr|oa|pi|cr)[-\s]+/i, "");
-    return CARC_RARC_CODES.filter((entry) => {
-      if (codeType !== "ALL" && entry.type !== codeType) return false;
-      if (groupFilter && !entry.typicalGroups.includes(groupFilter)) return false;
-      if (categoryFilter && entry.category !== categoryFilter) return false;
-      if (!q) return true;
-      return (
-        entry.code.toLowerCase().includes(q) ||
-        entry.shortTitle.toLowerCase().includes(q) ||
-        entry.officialDescription.toLowerCase().includes(q) ||
-        entry.billingPlaybook.toLowerCase().includes(q) ||
-        entry.actionType.toLowerCase().includes(q)
-      );
-    });
-  }, [query, codeType, groupFilter, categoryFilter]);
+  const filtered = useMemo(
+    () =>
+      filterCarcRarcCodes(CARC_RARC_CODES, {
+        query,
+        codeType,
+        groupFilter,
+        categoryFilter,
+      }),
+    [query, codeType, groupFilter, categoryFilter]
+  );
 
   return (
     <div className="space-y-6">
@@ -50,6 +45,7 @@ export function CarcRarcDirectoryClient() {
             <button
               key={code}
               type="button"
+              aria-pressed={active}
               onClick={() => setGroupFilter(active ? "" : code)}
               className={`rounded-xl border p-3.5 text-left transition-all ${
                 active
@@ -102,7 +98,7 @@ export function CarcRarcDirectoryClient() {
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -178,7 +174,7 @@ export function CarcRarcDirectoryClient() {
       {/* Cards Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 lg:col-span-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600 lg:col-span-2">
             No CARC or RARC codes match your filter criteria.
           </div>
         ) : (

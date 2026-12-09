@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { TaxonomyDirectoryClient } from "@/components/TaxonomyDirectoryClient";
 import { buildRouteMetadata } from "@/lib/seo";
@@ -25,15 +24,7 @@ export default function TaxonomyCodesPage() {
           </p>
         </header>
 
-        <Suspense
-          fallback={
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
-              Loading NUCC taxonomy directory…
-            </div>
-          }
-        >
-          <TaxonomyDirectoryClient />
-        </Suspense>
+        <TaxonomyDirectoryClient />
       </div>
     </>
   );

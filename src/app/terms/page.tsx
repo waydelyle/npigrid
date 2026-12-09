@@ -16,7 +16,7 @@ export default function TermsPage() {
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
           Terms of Use &amp; Billing Reference Disclaimer
         </h1>
-        <p className="mt-2 font-mono text-xs text-slate-500">
+        <p className="mt-2 font-mono text-xs text-slate-600">
           Effective Date: December 3, 2026 · NPIGrid (https://npigrid.com)
         </p>
 

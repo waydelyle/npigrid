@@ -787,6 +787,34 @@ export function export835ServiceLinesCsv(doc: Edi835Document): string {
       continue;
     }
 
+    if (claim.claimAdjustments.length > 0 || claim.claimRemarks.length > 0) {
+      rows.push([
+        claim.remittanceEffectiveDate,
+        claim.remittanceTraceNumber,
+        claim.remittancePayerName,
+        claim.remittancePayeeName,
+        claim.remittancePayeeNpi,
+        claim.claimId,
+        claim.payerControlNumber,
+        `${claim.statusCode} - ${claim.statusLabel}`,
+        claim.patientName,
+        claim.renderingProvider,
+        claim.renderingNpi,
+        0,
+        claim.statementFrom,
+        "CLAIM-LEVEL",
+        "",
+        0,
+        "",
+        "",
+        "",
+        claim.claimAdjustments
+          .map((a) => `${a.groupCode}-${a.reasonCode}: ${a.amount.toFixed(2)}`)
+          .join("; "),
+        claim.claimRemarks.map((r) => r.code).join("; "),
+      ]);
+    }
+
     for (const line of claim.serviceLines) {
       rows.push([
         claim.remittanceEffectiveDate,

@@ -39,6 +39,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Live CMS NPPES NPI Lookup
@@ -47,6 +48,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/npi-luhn-validator"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Bulk NPI Validator (Luhn 80840)
@@ -55,6 +57,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/taxonomy-codes"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   NUCC Taxonomy Code Directory
@@ -71,6 +74,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/edi-835-viewer"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   EDI 835 ERA Viewer &amp; CSV
@@ -79,6 +83,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/edi-837-to-csv"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   EDI 837P / 837I to CSV
@@ -87,6 +92,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/carc-rarc-codes"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   X12 CARC &amp; RARC Denial Codes
@@ -103,6 +109,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/methodology"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Methodology &amp; Federal Sources
@@ -111,6 +118,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/privacy"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Privacy &amp; HIPAA Disclosure
@@ -119,6 +127,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/terms"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Terms of Use
@@ -127,6 +136,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/about"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   About NPIGrid
@@ -135,6 +145,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/contact"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-slate-600 hover:text-teal-800"
                 >
                   Contact (hello@npigrid.com)

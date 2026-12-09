@@ -3,19 +3,39 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, Copy, ExternalLink, Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   TAXONOMY_CODES,
   TAXONOMY_GROUPINGS,
   type TaxonomyEntityEligibility,
 } from "@/data/taxonomy-codes";
 
-export function TaxonomyDirectoryClient() {
+function TaxonomyQuerySync({ onQuery }: { onQuery: (q: string) => void }) {
   const searchParams = useSearchParams();
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
+  const q = searchParams.get("q");
+  const lastApplied = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (q !== null && q !== lastApplied.current) {
+      lastApplied.current = q;
+      queueMicrotask(() => {
+        onQuery(q);
+      });
+    }
+  }, [q, onQuery]);
+
+  return null;
+}
+
+export function TaxonomyDirectoryClient() {
+  const [query, setQuery] = useState("");
   const [grouping, setGrouping] = useState("");
   const [eligibility, setEligibility] = useState<"" | TaxonomyEntityEligibility>("");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const handleUrlQuery = useCallback((q: string) => {
+    setQuery(q);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -47,6 +67,9 @@ export function TaxonomyDirectoryClient() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <TaxonomyQuerySync onQuery={handleUrlQuery} />
+      </Suspense>
       {/* Filter Controls */}
       <div className="rounded-xl border border-slate-300/90 bg-white p-5 shadow-xs sm:p-6">
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
@@ -75,7 +98,7 @@ export function TaxonomyDirectoryClient() {
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -152,56 +175,58 @@ export function TaxonomyDirectoryClient() {
       {/* Directory Table */}
       <div className="overflow-hidden rounded-xl border border-slate-300/90 bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-xs">
+          <table className="w-full min-w-[660px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
               <tr>
-                <th scope="col" className="w-[150px] px-4 py-3">NUCC Code</th>
-                <th className="px-4 py-3">Grouping → Classification → Specialization</th>
-                <th className="px-4 py-3">Medicare Specialty</th>
-                <th scope="col" className="w-[130px] px-4 py-3">Entity Type</th>
-                <th scope="col" className="w-[120px] px-4 py-3 text-right">Live NPPES</th>
+                <th scope="col" className="w-[134px] px-3 py-3 lg:w-[150px] lg:px-4">NUCC Code</th>
+                <th scope="col" className="px-3 py-3 lg:px-4">Grouping → Classification → Specialization</th>
+                <th scope="col" className="px-3 py-3 lg:px-4">Medicare Specialty</th>
+                <th scope="col" className="w-[108px] px-3 py-3 lg:w-[130px] lg:px-4">Entity Type</th>
+                <th scope="col" className="w-[104px] px-3 py-3 text-right lg:w-[120px] lg:px-4">Live NPPES</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">
-                    No taxonomy codes match &ldquo;{query}&rdquo;. Try a broader specialty term.
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-600">
+                    {query.trim()
+                      ? `No taxonomy codes match “${query.trim()}”${grouping || eligibility ? " with the selected filters" : ""}. Try a broader specialty term or reset filters.`
+                      : "No taxonomy codes match the selected grouping and entity-type filters. Try adjusting or resetting filters."}
                   </td>
                 </tr>
               ) : (
                 filtered.map((item) => (
                   <tr key={item.code} className="align-top hover:bg-slate-50/70">
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-3.5 lg:px-4">
                       <button
                         type="button"
                         onClick={() => handleCopy(item.code)}
                         title="Copy taxonomy code"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono text-[13px] font-semibold text-slate-950 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 font-mono text-[12.5px] font-semibold text-slate-950 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900 lg:px-2.5 lg:text-[13px]"
                       >
                         {item.code}
                         {copiedCode === item.code ? (
-                          <Check className="h-3.5 w-3.5 text-teal-700" />
+                          <Check className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
                         ) : (
-                          <Copy className="h-3 w-3 text-slate-400" />
+                          <Copy className="h-3 w-3 text-slate-500" aria-hidden="true" />
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-3.5 lg:px-4">
                       <div className="font-semibold text-slate-950">
                         {item.classification}
                         {item.specialization ? (
                           <span className="text-teal-800"> · {item.specialization}</span>
                         ) : null}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
+                      <div className="mt-0.5 text-[11px] text-slate-600">
                         {item.grouping}
                       </div>
                       <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-slate-600">
                         {item.notes}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-3.5 lg:px-4">
                       {item.medicareSpecialtyCode ? (
                         <div>
                           <span className="inline-block rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white">
@@ -212,12 +237,12 @@ export function TaxonomyDirectoryClient() {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-slate-500">
+                        <span className="text-slate-600">
                           {item.medicareSpecialtyDesc || "Non-Medicare / State"}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-3.5 lg:px-4">
                       <span
                         className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                           item.entityEligibility === "NPI-2"
@@ -230,15 +255,16 @@ export function TaxonomyDirectoryClient() {
                           : "Type 1 · Indiv"}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-3 py-3.5 text-right lg:px-4">
                       <Link
                         href={`/?taxonomy=${encodeURIComponent(
                           item.specialization || item.classification
                         )}`}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap text-teal-800 hover:bg-teal-50"
+                        prefetch={false}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold whitespace-nowrap text-teal-800 hover:bg-teal-50 lg:px-2.5"
                       >
                         Find NPIs
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>

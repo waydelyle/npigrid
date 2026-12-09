@@ -157,14 +157,19 @@ export function validateBulkNpis(
       const trimmed = chunk.trim();
       if (!trimmed) return [];
       // Split space-separated lists (e.g. "1881018208 12345 1922090554") into individual tokens,
-      // while preserving a single space-grouped 10-digit NPI (e.g. "1922 090 554" or "188 101 8208").
+      // while preserving single 2- or 3-part space-grouped 10-digit NPIs (e.g. "18810 18208",
+      // "1881 018208", "1922 090 554", or "188 101 8208").
       const parts = trimmed.split(/\s+/);
+      const joined = parts.join("");
       const isSingleSpacedNpi =
-        parts.length === 3 &&
-        /^\d{3,4}$/.test(parts[0]) &&
-        /^\d{3}$/.test(parts[1]) &&
-        /^\d{3,4}$/.test(parts[2]) &&
-        parts.join("").length === 10;
+        (parts.length === 2 || parts.length === 3) &&
+        parts.every((p) => /^\d{2,6}$/.test(p)) &&
+        joined.length === 10 &&
+        (validateNpi(joined).isValid ||
+          (parts.length === 3 &&
+            /^\d{3,4}$/.test(parts[0]) &&
+            /^\d{3,4}$/.test(parts[1]) &&
+            /^\d{3,4}$/.test(parts[2])));
       if (parts.length > 1 && !isSingleSpacedNpi) {
         return parts;
       }

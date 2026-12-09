@@ -11,7 +11,8 @@ export interface CarcRarcFilterOptions {
   categoryFilter: "" | CodeCategory;
 }
 
-const GROUP_PREFIX_WITH_SEP = /^(co|pr|oa|pi|cr)[-\s:]+([a-z0-9]+)$/i;
+const GROUP_PREFIX_WITH_SEP =
+  /^(co|pr|oa|pi|cr)[-\s:]+(\d{1,3}[a-z]?|[a-z]{1,2}\d{1,4})$/i;
 const GROUP_PREFIX_COMPACT = /^(co|pr|oa|pi|cr)(\d+[a-z]?)$/i;
 const GROUP_ONLY = /^(co|pr|oa|pi|cr)[-\s:]*$/i;
 
@@ -42,10 +43,15 @@ export function filterCarcRarcCodes(
     const exact = inGroup.filter(
       (entry) => entry.code.toLowerCase() === parsedCode
     );
-    if (exact.length > 0) return exact;
-    return inGroup.filter((entry) =>
-      entry.code.toLowerCase().startsWith(parsedCode)
-    );
+    const prefixMatches =
+      exact.length > 0
+        ? exact
+        : inGroup.filter((entry) =>
+            entry.code.toLowerCase().startsWith(parsedCode)
+          );
+    if (prefixMatches.length > 0) {
+      return prefixMatches;
+    }
   }
 
   const groupOnlyMatch = GROUP_ONLY.exec(trimmed);
@@ -60,13 +66,23 @@ export function filterCarcRarcCodes(
     return exactCode;
   }
 
+  const compact = lower.replace(/[-\s]+/g, "");
+  const matchesField = (value: string): boolean => {
+    const normalized = value.toLowerCase();
+    if (normalized.includes(lower)) return true;
+    return (
+      compact.length >= 4 &&
+      normalized.replace(/[-\s]+/g, "").includes(compact)
+    );
+  };
+
   return base.filter(
     (entry) =>
-      entry.code.toLowerCase().includes(lower) ||
-      entry.shortTitle.toLowerCase().includes(lower) ||
-      entry.officialDescription.toLowerCase().includes(lower) ||
-      entry.billingPlaybook.toLowerCase().includes(lower) ||
-      entry.actionType.toLowerCase().includes(lower) ||
-      entry.category.toLowerCase().includes(lower)
+      matchesField(entry.code) ||
+      matchesField(entry.shortTitle) ||
+      matchesField(entry.officialDescription) ||
+      matchesField(entry.billingPlaybook) ||
+      matchesField(entry.actionType) ||
+      matchesField(entry.category)
   );
 }

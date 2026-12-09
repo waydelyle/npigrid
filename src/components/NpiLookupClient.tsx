@@ -612,8 +612,12 @@ function NpiQuerySync({
   const lastAppliedKey = useRef<string>("");
 
   useEffect(() => {
+    if (!npi && !taxonomy) {
+      lastAppliedKey.current = "";
+      return;
+    }
     const key = `${npi}|${taxonomy}`;
-    if ((npi || taxonomy) && key !== lastAppliedKey.current) {
+    if (key !== lastAppliedKey.current) {
       lastAppliedKey.current = key;
       queueMicrotask(() => {
         onParams(npi, taxonomy);

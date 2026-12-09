@@ -84,4 +84,39 @@ describe("CMS NPI Luhn 80840 verification", () => {
     expect(singleSpaced.entries[1].isValid).toBe(false);
     expect(singleSpaced.entries[1].suggestedNpi).toBe("1881018208");
   });
+
+  it("preserves valid 2-part and 3-part space-grouped NPIs while splitting invalid 2-part short lists", () => {
+    const twoPartFiveFive = validateBulkNpis("18810 18208");
+    expect(twoPartFiveFive.totalParsed).toBe(1);
+    expect(twoPartFiveFive.validCount).toBe(1);
+    expect(twoPartFiveFive.entries[0].cleaned).toBe("1881018208");
+
+    const twoPartFourSix = validateBulkNpis("1881 018208");
+    expect(twoPartFourSix.totalParsed).toBe(1);
+    expect(twoPartFourSix.validCount).toBe(1);
+    expect(twoPartFourSix.entries[0].cleaned).toBe("1881018208");
+
+    const threePartThreeFourThree = validateBulkNpis("188 1018 208");
+    expect(threePartThreeFourThree.totalParsed).toBe(1);
+    expect(threePartThreeFourThree.validCount).toBe(1);
+    expect(threePartThreeFourThree.entries[0].cleaned).toBe("1881018208");
+
+    const threePartInvalidCheckDigit = validateBulkNpis("123 456 7890");
+    expect(threePartInvalidCheckDigit.totalParsed).toBe(1);
+    expect(threePartInvalidCheckDigit.invalidCount).toBe(1);
+    expect(threePartInvalidCheckDigit.entries[0].reason).toBe(
+      "invalid_check_digit"
+    );
+    expect(threePartInvalidCheckDigit.entries[0].suggestedNpi).toBe(
+      "1234567893"
+    );
+
+    const twoPartInvalid = validateBulkNpis("12345 67890");
+    expect(twoPartInvalid.totalParsed).toBe(2);
+    expect(twoPartInvalid.invalidCount).toBe(2);
+    expect(twoPartInvalid.entries.map((e) => e.cleaned)).toEqual([
+      "12345",
+      "67890",
+    ]);
+  });
 });

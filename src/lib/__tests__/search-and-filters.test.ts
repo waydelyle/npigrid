@@ -93,6 +93,76 @@ describe("CARC / RARC Directory Search Filtering", () => {
     });
     expect(coinsurance.some((c) => c.code === "2")).toBe(true);
   });
+
+  it("matches hyphenated and spaced ordinary billing terms while keeping group-prefixed CARC/RARC lookups exact", () => {
+    const coPayment = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "co-payment",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(coPayment.some((c) => c.type === "CARC" && c.code === "3")).toBe(true);
+
+    const coPay = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "co-pay",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(coPay.some((c) => c.type === "CARC" && c.code === "3")).toBe(true);
+
+    const copay = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "copay",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(copay.some((c) => c.type === "CARC" && c.code === "3")).toBe(true);
+
+    const coInsurance = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "co insurance",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(coInsurance.some((c) => c.type === "CARC" && c.code === "2")).toBe(
+      true
+    );
+
+    const coOrdination = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "Co-ordination",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(coOrdination.some((c) => c.type === "CARC" && c.code === "22")).toBe(
+      true
+    );
+
+    const oa23 = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "oa-23",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(oa23.map((c) => `${c.type} ${c.code}`)).toEqual(["CARC 23"]);
+
+    const coN130 = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "CO-N130",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(coN130.map((c) => `${c.type} ${c.code}`)).toEqual(["RARC N130"]);
+
+    const co45Compact = filterCarcRarcCodes(CARC_RARC_CODES, {
+      query: "CO45",
+      codeType: "ALL",
+      groupFilter: "",
+      categoryFilter: "",
+    });
+    expect(co45Compact.map((c) => `${c.type} ${c.code}`)).toEqual(["CARC 45"]);
+  });
 });
 
 describe("NPI Lookup Hidden Filter Reset & Payload Scoping", () => {

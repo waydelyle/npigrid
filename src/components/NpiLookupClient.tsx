@@ -897,243 +897,243 @@ export function NpiLookupClient() {
             })}
           </div>
 
-          <form
+          <div
             id={`npi-tabpanel-${mode}`}
             role="tabpanel"
             aria-labelledby={`npi-tab-${mode}`}
-            onSubmit={handleSubmit}
-            className="mt-4 space-y-3.5"
           >
-            {mode === "npi" && (
-              <div>
-                <label htmlFor="npi-number-input" className={LABEL}>
-                  10-Digit National Provider Identifier
-                </label>
-                <div className="mt-1.5 flex flex-col gap-2.5 sm:flex-row lg:flex-col">
-                  <input
-                    id="npi-number-input"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="e.g. 1881018208"
-                    value={npiNumber}
-                    onChange={(e) => updateFilter("npiNumber", e.target.value)}
-                    className="min-h-12 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-lg font-semibold tracking-[0.06em] text-slate-950 tabular-nums placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
-                  />
-                  {submitButton("Lookup Live NPPES")}
-                </div>
-
-                {/* Instant client-side Luhn 80840 Check-Digit Feedback */}
-                {liveLuhn && (
-                  <div
-                    className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
-                      liveLuhn.isValid
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                        : "border-amber-300 bg-amber-50 text-amber-900"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-medium">
-                      {liveLuhn.isValid ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                      ) : (
-                        <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                      )}
-                      <span>
-                        Luhn <span className="font-mono">80840</span> check:{" "}
-                        <strong>{formatNpiReason(liveLuhn)}</strong>
-                      </span>
-                    </div>
-                    {liveLuhn.suggestedNpi && (
-                      <button
-                        type="button"
-                        onClick={() => updateFilter("npiNumber", liveLuhn.suggestedNpi!)}
-                        className="inline-flex min-h-11 items-center rounded-md bg-white px-3 font-mono text-xs font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
-                      >
-                        Use {liveLuhn.suggestedNpi}
-                      </button>
-                    )}
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+              {mode === "npi" && (
+                <div>
+                  <label htmlFor="npi-number-input" className={LABEL}>
+                    10-Digit National Provider Identifier
+                  </label>
+                  <div className="mt-1.5 flex flex-col gap-2.5 sm:flex-row lg:flex-col">
+                    <input
+                      id="npi-number-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="e.g. 1881018208"
+                      value={npiNumber}
+                      onChange={(e) => updateFilter("npiNumber", e.target.value)}
+                      className="min-h-12 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-lg font-semibold tracking-[0.06em] text-slate-950 tabular-nums placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
+                    />
+                    {submitButton("Lookup Live NPPES")}
                   </div>
-                )}
-              </div>
-            )}
 
-            {mode === "individual" && (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="ind-first" className={LABEL}>
-                    First Name
-                  </label>
-                  <input
-                    id="ind-first"
-                    type="text"
-                    placeholder="e.g. Omar"
-                    value={firstName}
-                    onChange={(e) => updateFilter("firstName", e.target.value)}
-                    className={INPUT}
-                  />
+                  {/* Instant client-side Luhn 80840 Check-Digit Feedback */}
+                  {liveLuhn && (
+                    <div
+                      className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                        liveLuhn.isValid
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                          : "border-amber-300 bg-amber-50 text-amber-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-medium">
+                        {liveLuhn.isValid ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                        )}
+                        <span>
+                          Luhn <span className="font-mono">80840</span> check:{" "}
+                          <strong>{formatNpiReason(liveLuhn)}</strong>
+                        </span>
+                      </div>
+                      {liveLuhn.suggestedNpi && (
+                        <button
+                          type="button"
+                          onClick={() => updateFilter("npiNumber", liveLuhn.suggestedNpi!)}
+                          className="inline-flex min-h-11 items-center rounded-md bg-white px-3 font-mono text-xs font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                        >
+                          Use {liveLuhn.suggestedNpi}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label htmlFor="ind-last" className={LABEL}>
-                    Last Name
-                  </label>
-                  <input
-                    id="ind-last"
-                    type="text"
-                    placeholder="e.g. Smith"
-                    value={lastName}
-                    onChange={(e) => updateFilter("lastName", e.target.value)}
-                    className={INPUT}
-                  />
-                </div>
-                <div className="col-span-2">
-                  <label htmlFor="ind-tax" className={LABEL}>
-                    Specialty / Taxonomy
-                  </label>
-                  <input
-                    id="ind-tax"
-                    type="text"
-                    placeholder="e.g. Internal Medicine"
-                    value={taxonomyDesc}
-                    onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
-                    className={INPUT}
-                  />
-                </div>
-                <div className="col-span-2 sm:col-span-1 lg:col-span-2">
-                  <label htmlFor="ind-city" className={LABEL}>
-                    City
-                  </label>
-                  <input
-                    id="ind-city"
-                    type="text"
-                    placeholder="e.g. Rochester"
-                    value={city}
-                    onChange={(e) => updateFilter("city", e.target.value)}
-                    className={INPUT}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="ind-state" className={LABEL}>
-                    State
-                  </label>
-                  {stateSelect("ind-state")}
-                </div>
-                <div>
-                  <label htmlFor="ind-zip" className={LABEL}>
-                    ZIP Code
-                  </label>
-                  <input
-                    id="ind-zip"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="e.g. 55905"
-                    value={postalCode}
-                    onChange={(e) => updateFilter("postalCode", e.target.value)}
-                    className={`${INPUT} font-mono`}
-                  />
-                </div>
-              </div>
-            )}
+              )}
 
-            {mode === "organization" && (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2">
-                  <label htmlFor="org-name" className={LABEL}>
-                    Organization / Legal Business Name
-                  </label>
-                  <input
-                    id="org-name"
-                    type="text"
-                    placeholder="e.g. Mayo Clinic or Cleveland Clinic"
-                    value={orgName}
-                    onChange={(e) => updateFilter("orgName", e.target.value)}
-                    className={INPUT}
-                  />
+              {mode === "individual" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="ind-first" className={LABEL}>
+                      First Name
+                    </label>
+                    <input
+                      id="ind-first"
+                      type="text"
+                      placeholder="e.g. Omar"
+                      value={firstName}
+                      onChange={(e) => updateFilter("firstName", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ind-last" className={LABEL}>
+                      Last Name
+                    </label>
+                    <input
+                      id="ind-last"
+                      type="text"
+                      placeholder="e.g. Smith"
+                      value={lastName}
+                      onChange={(e) => updateFilter("lastName", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="ind-tax" className={LABEL}>
+                      Specialty / Taxonomy
+                    </label>
+                    <input
+                      id="ind-tax"
+                      type="text"
+                      placeholder="e.g. Internal Medicine"
+                      value={taxonomyDesc}
+                      onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div className="col-span-2 sm:col-span-1 lg:col-span-2">
+                    <label htmlFor="ind-city" className={LABEL}>
+                      City
+                    </label>
+                    <input
+                      id="ind-city"
+                      type="text"
+                      placeholder="e.g. Rochester"
+                      value={city}
+                      onChange={(e) => updateFilter("city", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ind-state" className={LABEL}>
+                      State
+                    </label>
+                    {stateSelect("ind-state")}
+                  </div>
+                  <div>
+                    <label htmlFor="ind-zip" className={LABEL}>
+                      ZIP Code
+                    </label>
+                    <input
+                      id="ind-zip"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 55905"
+                      value={postalCode}
+                      onChange={(e) => updateFilter("postalCode", e.target.value)}
+                      className={`${INPUT} font-mono`}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="org-city" className={LABEL}>
-                    City
-                  </label>
-                  <input
-                    id="org-city"
-                    type="text"
-                    placeholder="e.g. Rochester"
-                    value={city}
-                    onChange={(e) => updateFilter("city", e.target.value)}
-                    className={INPUT}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="org-state" className={LABEL}>
-                    State
-                  </label>
-                  {stateSelect("org-state")}
-                </div>
-              </div>
-            )}
+              )}
 
-            {mode === "specialty" && (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2">
-                  <label htmlFor="spec-tax" className={LABEL}>
-                    Specialty / Taxonomy Description
-                  </label>
-                  <input
-                    id="spec-tax"
-                    type="text"
-                    placeholder="e.g. Cardiovascular Disease, Hospital"
-                    value={taxonomyDesc}
-                    onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
-                    className={INPUT}
-                  />
+              {mode === "organization" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="col-span-2">
+                    <label htmlFor="org-name" className={LABEL}>
+                      Organization / Legal Business Name
+                    </label>
+                    <input
+                      id="org-name"
+                      type="text"
+                      placeholder="e.g. Mayo Clinic or Cleveland Clinic"
+                      value={orgName}
+                      onChange={(e) => updateFilter("orgName", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="org-city" className={LABEL}>
+                      City
+                    </label>
+                    <input
+                      id="org-city"
+                      type="text"
+                      placeholder="e.g. Rochester"
+                      value={city}
+                      onChange={(e) => updateFilter("city", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="org-state" className={LABEL}>
+                      State
+                    </label>
+                    {stateSelect("org-state")}
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="spec-city" className={LABEL}>
-                    City
-                  </label>
-                  <input
-                    id="spec-city"
-                    type="text"
-                    placeholder="e.g. Boston"
-                    value={city}
-                    onChange={(e) => updateFilter("city", e.target.value)}
-                    className={INPUT}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="spec-state" className={LABEL}>
-                    State
-                  </label>
-                  {stateSelect("spec-state")}
-                </div>
-                <div className="col-span-2">
-                  <label htmlFor="spec-type" className={LABEL}>
-                    Entity Type
-                  </label>
-                  <select
-                    id="spec-type"
-                    value={enumType}
-                    onChange={(e) =>
-                      updateFilter("enumType", e.target.value as "" | "NPI-1" | "NPI-2")
-                    }
-                    className={`${INPUT} bg-white`}
-                  >
-                    <option value="">Both Type 1 &amp; Type 2</option>
-                    <option value="NPI-1">Type 1 — Individual</option>
-                    <option value="NPI-2">Type 2 — Organization</option>
-                  </select>
-                </div>
-              </div>
-            )}
+              )}
 
-            {mode !== "npi" && (
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
-                {submitButton("Search CMS NPPES Registry")}
-                <p className="text-xs leading-relaxed text-slate-500 sm:order-first sm:max-w-sm lg:order-none">
-                  Queries the public CMS NPPES v2.1 API — zero patient data transmitted.
-                </p>
-              </div>
-            )}
-          </form>
+              {mode === "specialty" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="col-span-2">
+                    <label htmlFor="spec-tax" className={LABEL}>
+                      Specialty / Taxonomy Description
+                    </label>
+                    <input
+                      id="spec-tax"
+                      type="text"
+                      placeholder="e.g. Cardiovascular Disease, Hospital"
+                      value={taxonomyDesc}
+                      onChange={(e) => updateFilter("taxonomyDesc", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="spec-city" className={LABEL}>
+                      City
+                    </label>
+                    <input
+                      id="spec-city"
+                      type="text"
+                      placeholder="e.g. Boston"
+                      value={city}
+                      onChange={(e) => updateFilter("city", e.target.value)}
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="spec-state" className={LABEL}>
+                      State
+                    </label>
+                    {stateSelect("spec-state")}
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="spec-type" className={LABEL}>
+                      Entity Type
+                    </label>
+                    <select
+                      id="spec-type"
+                      value={enumType}
+                      onChange={(e) =>
+                        updateFilter("enumType", e.target.value as "" | "NPI-1" | "NPI-2")
+                      }
+                      className={`${INPUT} bg-white`}
+                    >
+                      <option value="">Both Type 1 &amp; Type 2</option>
+                      <option value="NPI-1">Type 1 — Individual</option>
+                      <option value="NPI-2">Type 2 — Organization</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {mode !== "npi" && (
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+                  {submitButton("Search CMS NPPES Registry")}
+                  <p className="text-xs leading-relaxed text-slate-500 sm:order-first sm:max-w-sm lg:order-none">
+                    Queries the public CMS NPPES v2.1 API — zero patient data transmitted.
+                  </p>
+                </div>
+              )}
+            </form>
+          </div>
         </div>
 
         {/* Quick Live Verification Presets */}

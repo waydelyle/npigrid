@@ -190,13 +190,22 @@ export function Edi835ViewerClient() {
             className="mt-3 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900"
           >
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700" />
-            {fileError || parseError}
+            <span>{fileError || parseError}</span>
           </div>
+        )}
+        {!pending && fileError && doc && (
+          <button
+            type="button"
+            className="mt-2 min-h-11 text-sm font-medium text-slate-800 underline underline-offset-2"
+            onClick={cancelRead}
+          >
+            Show results for the previous input
+          </button>
         )}
       </div>
 
       {/* Parsed Remittance Dashboard */}
-      {!pending && doc && (
+      {!pending && !fileError && doc && (
         <>
           {doc.warnings.length > 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">

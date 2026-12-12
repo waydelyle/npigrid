@@ -21,7 +21,7 @@ import {
   type Edi835Document,
 } from "@/lib/edi/parse-835";
 import { SAMPLE_EDI_835 } from "@/lib/edi/sample-835";
-import { MAX_EDI_BYTES } from "@/lib/edi/x12-core";
+import { useEdiFileReader } from "./useEdiFileReader";
 
 function fmtUsd(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -35,7 +35,6 @@ export function Edi835ViewerClient() {
   const [rawEdi, setRawEdi] = useState<string>(SAMPLE_EDI_835);
   const [fileName, setFileName] = useState<string>("synthetic-sample-005010X221A1.835");
   const [activeTab, setActiveTab] = useState<"claims" | "segments">("claims");
-  const [fileError, setFileError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [showAllSegments, setShowAllSegments] = useState(false);
   const deferredEdi = useDeferredValue(rawEdi);
@@ -73,26 +72,12 @@ export function Edi835ViewerClient() {
     }
   }, [deferredEdi]);
 
-  const loadLocalFile = (file: File) => {
-    setFileError(null);
-    if (file.size > MAX_EDI_BYTES) {
-      setFileError(
-        `File exceeds ${Math.round(MAX_EDI_BYTES / (1024 * 1024))} MB local browser safety limit.`
-      );
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = typeof reader.result === "string" ? reader.result : "";
-      setRawEdi(content);
-      setFileName(file.name);
-      setShowAllSegments(false);
-    };
-    reader.onerror = () => {
-      setFileError("Unable to read file locally in browser.");
-    };
-    reader.readAsText(file);
-  };
+  const { loading, fileError, loadLocalFile, cancelRead } = useEdiFileReader((content, name) => {
+    setRawEdi(content);
+    setFileName(name);
+    setShowAllSegments(false);
+  });
+  const pending = loading || rawEdi !== deferredEdi;
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -126,9 +111,9 @@ export function Edi835ViewerClient() {
             <button
               type="button"
               onClick={() => {
+                cancelRead();
                 setRawEdi(SAMPLE_EDI_835);
                 setFileName("synthetic-sample-005010X221A1.835");
-                setFileError(null);
                 setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
@@ -139,9 +124,9 @@ export function Edi835ViewerClient() {
             <button
               type="button"
               onClick={() => {
+                cancelRead();
                 setRawEdi("");
                 setFileName("none");
-                setFileError(null);
                 setShowAllSegments(false);
               }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
@@ -188,9 +173,9 @@ export function Edi835ViewerClient() {
             data-gramm_editor="false"
             value={rawEdi}
             onChange={(e) => {
+              cancelRead();
               setRawEdi(e.target.value);
               setFileName("pasted-x12-835.edi");
-              setFileError(null);
               setShowAllSegments(false);
             }}
             placeholder="Drop an .835 / .edi file here or paste raw X12 835 segments starting with ISA*00*..."
@@ -198,7 +183,8 @@ export function Edi835ViewerClient() {
           />
         </div>
 
-        {(fileError || parseError) && (
+        {pending && <p role="status" className="mt-3 text-sm text-slate-700">Reading locally…</p>}
+        {!pending && (fileError || parseError) && (
           <div
             role="alert"
             className="mt-3 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900"
@@ -210,7 +196,7 @@ export function Edi835ViewerClient() {
       </div>
 
       {/* Parsed Remittance Dashboard */}
-      {doc && (
+      {!pending && doc && (
         <>
           {doc.warnings.length > 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">

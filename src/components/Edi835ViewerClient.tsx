@@ -567,7 +567,7 @@ export function Edi835ViewerClient() {
                     )}
 
                     {/* Service Lines Table */}
-                    <div className="overflow-x-auto">
+                    <div tabIndex={0} role="group" aria-label="Service lines" className="overflow-x-auto">
                       <table className="w-full min-w-[760px] text-left text-xs">
                         <thead className="border-b border-slate-100 bg-white font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase text-slate-600">
                           <tr>
